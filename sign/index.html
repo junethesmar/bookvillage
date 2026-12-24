@@ -4,113 +4,130 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self'; font-src data: blob:; img-src 'self' blob: data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self'; font-src 'self' data: blob:; img-src 'self' blob: data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
 <title>태블릿 서명부</title>
 <style>
-:root{color-scheme:light;--ink:#14211d;--sub:#56645f;--line:#d5ddd9;--bg:#f1f4f2;--paper:#fff;--key:#0f5b4c;--key-d:#0b4539;--soft:#e2efea;--red:#b3261e;--r:12px}
+@font-face{font-family:Pretendard;font-weight:400;font-display:swap;src:url(fonts/Pretendard-Regular.subset.woff2) format("woff2")}
+@font-face{font-family:Pretendard;font-weight:600;font-display:swap;src:url(fonts/Pretendard-SemiBold.subset.woff2) format("woff2")}
+@font-face{font-family:Pretendard;font-weight:700;font-display:swap;src:url(fonts/Pretendard-Bold.subset.woff2) format("woff2")}
+:root{color-scheme:light;--ink:#1d1d1f;--sub:#6e6e73;--line:#d9d9de;--bg:#f2f2f7;--paper:#fff;--fill:#e7e7ec;--key:#0071e3;--link:#0066cc;--red:#d70015;--r:20px}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0;min-height:100%}
-body{background:var(--bg);color:var(--ink);font:17px/1.55 "Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent}
-button,input,textarea{font:inherit;color:inherit}
-button{min-height:48px;padding:8px 18px;border:1px solid var(--line);border-radius:10px;background:var(--paper);font-weight:600;cursor:pointer;touch-action:manipulation;transition:background .12s,border-color .12s}
-@media(hover:hover){button:hover{border-color:#9fb1aa}.pri:hover{background:var(--key-d)}}
-button:active{background:var(--soft)}
-:focus-visible{outline:3px solid #6fb3a2;outline-offset:2px}
-button:disabled{opacity:.4;cursor:default}
-.pri,.pri:active{background:var(--key);border-color:var(--key);color:#fff;font-weight:700}
+body{background:var(--bg);color:var(--ink);font:17px/1.47 Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;letter-spacing:inherit;color:inherit}
+button{min-height:48px;padding:8px 20px;border:0;border-radius:24px;background:var(--fill);font-weight:600;cursor:pointer;touch-action:manipulation;transition:opacity .15s,background .15s,transform .15s}
+button:active{opacity:.6}
+@media(hover:hover){.pri:hover{background:#0077ed}}
+:focus-visible{outline:3px solid #6cb2f7;outline-offset:2px}
+button:disabled{opacity:.35;cursor:default}
+.pri{background:var(--key);color:#fff}
 .del{color:var(--red)}
-.ghost{border-color:transparent;background:transparent}
-.danger,.danger:active{background:var(--red);border-color:var(--red);color:#fff}
+.danger{background:var(--red);color:#fff}
 .note{color:var(--sub);font-size:15px;font-weight:400}
 p{margin:0}
-header{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:72px;padding:calc(10px + env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 10px max(20px,env(safe-area-inset-left));background:var(--paper);border-bottom:1px solid var(--line)}
-header h1{flex:1 1 220px;min-width:0;margin:0;font-size:20px;line-height:1.3}
-header h1 .note{display:block;font-size:15px}
-.brand{display:flex;align-items:center;gap:12px}.brand svg{width:38px;height:38px;flex:none}
-.back{padding:8px 14px 8px 8px;display:flex;align-items:center;gap:2px}.back svg{width:24px;height:24px}
-main{max-width:1180px;margin:0 auto;padding:28px 20px 72px}
-h2{font-size:18px;line-height:1.4;margin:0 0 12px}
+svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* 상단바 */
+header{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:1fr minmax(0,auto) 1fr;gap:10px;align-items:center;min-height:64px;padding:calc(8px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 8px max(8px,env(safe-area-inset-left));background:rgba(248,248,251,.82);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.1)}
+header h1{margin:0;font-size:17px;font-weight:600;line-height:1.3;text-align:center;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+header h1 .note{display:block;font-size:14px}
+.acts{display:flex;gap:8px;justify-content:flex-end}.acts button{min-height:44px;padding:6px 18px;white-space:nowrap}
+.acts button:not(.pri){background:transparent;color:var(--link);padding:6px 10px}
+.back{justify-self:start;display:flex;align-items:center;gap:2px;padding:8px 10px 8px 2px;background:transparent;color:var(--link);font-weight:400;white-space:nowrap}.back svg{width:26px;height:26px}
+main{max-width:1120px;margin:0 auto;padding:28px 24px 72px}
+h2{font-size:22px;font-weight:700;line-height:1.3;letter-spacing:-.02em;margin:0 0 12px}
 /* 첫 화면 */
-.home{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:40px;align-items:start}
-.hero{display:flex;align-items:center;gap:24px;width:100%;padding:24px;text-align:left;border:2px dashed #9dbdb2;border-radius:var(--r);background:var(--paper);font-weight:400}
-.hero.over{background:var(--soft);border-color:var(--key)}
-.hero svg{width:92px;flex:none}.hero b{display:block;font-size:22px;line-height:1.35}
-.hero i{display:inline-block;margin-top:12px;padding:9px 18px;border-radius:9px;background:var(--key);color:#fff;font-style:normal;font-weight:700}
-.types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 0}
-.types button{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:18px;text-align:left;border-radius:var(--r);font-weight:400}
-.types svg{width:58px}.types b{display:block;line-height:1.35}
-.types .note,.hero .note{display:block;margin-top:3px;line-height:1.45}
-.doc{display:flex;align-items:stretch;margin-bottom:10px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
-.doc button{border:0;border-radius:0}
-.doc .open{flex:1;min-width:0;padding:14px 4px 14px 16px;text-align:left;font-weight:400}
-.doc b{display:block;line-height:1.4}.doc .del{padding:8px 16px;font-size:15px;font-weight:400}
-.bar{display:block;height:6px;margin-top:9px;border-radius:3px;background:#e3e9e6;overflow:hidden}.bar i{display:block;height:100%;background:var(--key)}
-.empty{padding:28px 20px;border:1px solid var(--line);border-radius:var(--r);color:var(--sub);text-align:center}
-.foot{margin-top:24px}.foot button{margin-top:10px;font-size:15px}
+.title{max-width:1120px;margin:0 auto;padding:calc(44px + env(safe-area-inset-top)) 24px 0;font-size:38px;font-weight:700;line-height:1.2;letter-spacing:-.03em}
+.home{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:start}
+.tile{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:11px;color:#fff;background:var(--c)}.tile svg{width:27px;height:27px}
+.hero{display:block;width:100%;padding:26px;border-radius:var(--r);background:var(--paper);text-align:left;font-weight:400}
+.hero.over{box-shadow:0 0 0 3px var(--key)}
+.hero .tile{width:60px;height:60px;border-radius:14px;margin-bottom:18px}.hero .tile svg{width:36px;height:36px}
+.hero b{display:block;font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.3}.hero .note{display:block;margin-top:4px;font-size:16px}
+.hero i{display:flex;align-items:center;justify-content:center;min-height:50px;margin-top:22px;border-radius:25px;background:var(--key);color:#fff;font-style:normal;font-weight:600}
+.list{border-radius:var(--r);background:var(--paper);overflow:hidden}
+.types{margin-top:16px}
+.types button{display:flex;align-items:center;gap:16px;width:100%;padding:0 18px 0 18px;border-radius:0;background:none;text-align:left;font-weight:400}
+.types .tx{flex:1;min-width:0;padding:15px 0}.types button{position:relative}.types button+button::before,.doc+.doc::before{content:"";position:absolute;top:0;right:0;left:80px;border-top:1px solid var(--line)}
+.types b,.doc b{display:block;font-weight:600;line-height:1.35}.types .note{display:block;line-height:1.4}
+.chev{width:20px;height:20px;color:#b4b4bb}
+.doc{display:flex;align-items:center;padding-left:18px}
+.doc .open,.doc .del{border-radius:0;background:none}
+.doc .open{flex:1;min-width:0;padding:15px 0;text-align:left;font-weight:400}
+.doc{position:relative}.doc+.doc::before{left:18px}
+.doc .del{align-self:stretch;padding:8px 18px;font-weight:400;font-size:16px}
+.bar{display:block;height:5px;margin-top:9px;border-radius:3px;background:var(--fill);overflow:hidden}.bar i{display:block;height:100%;border-radius:3px;background:#34c759}
+.empty{padding:40px 24px;border-radius:var(--r);background:var(--paper);color:var(--sub);text-align:center}
+.foot{margin:14px 18px 0}.foot .note{font-size:14px;line-height:1.5}.foot button{min-height:44px;margin:4px 0 0;padding:6px 0;background:none;color:var(--link);font-weight:400;font-size:15px}
 /* 작성 */
-.write{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:36px;align-items:start}
-.form{display:grid;grid-template-columns:1fr 1fr;gap:18px}.form .wide{grid-column:1/-1}
-label{display:block;font-weight:700;font-size:16px}label small{display:block;font-weight:400;color:var(--sub);font-size:15px}
-input,textarea{display:block;width:100%;margin-top:6px;padding:12px 14px;border:1px solid #c3cec9;border-radius:10px;background:var(--paper);font-weight:400;font-size:17px}
-input::placeholder,textarea::placeholder{color:#8a9791}
+.write{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,390px);gap:40px;align-items:start}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:20px 16px}.form .wide{grid-column:1/-1}
+label{display:block;font-weight:600;font-size:15px}label small{display:block;font-weight:400;color:var(--sub);font-size:14px}
+input,textarea{display:block;width:100%;margin-top:7px;padding:13px 16px;border:0;border-radius:13px;background:var(--paper);font-weight:400;font-size:17px}
+input:focus,textarea:focus{outline:2px solid var(--key);outline-offset:0}
+input::placeholder,textarea::placeholder{color:#8e8e93}
 textarea{resize:vertical;min-height:88px;line-height:1.5}
-.live{position:sticky;top:96px}.live img{display:block;width:100%;border:1px solid var(--line);background:#fff;aspect-ratio:1654/2339;box-shadow:0 6px 24px rgba(20,50,40,.09)}
-.live p{margin-bottom:8px}
+.live{position:sticky;top:92px}.live img{display:block;width:100%;background:#fff;border-radius:6px;aspect-ratio:1654/2339;box-shadow:0 1px 3px rgba(0,0,0,.08),0 12px 36px rgba(0,0,0,.09)}
+.live p{margin-bottom:8px;text-align:center}
 /* 이름판 */
-.guide{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
-.guide p{font-size:20px;font-weight:700}
-.seg{display:flex;padding:3px;border-radius:12px;background:#dfe7e3}.seg button{min-height:44px;border:0;background:transparent}.seg [aria-pressed=true]{background:var(--paper)}
-.all{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:20px;padding:18px 20px;border-radius:var(--r);background:var(--soft)}
-.all b{display:block;font-size:20px}
+.guide{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:20px}
+.guide p{font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.3}
+.seg{display:flex;padding:3px;border-radius:24px;background:#e3e3e9}.seg button{min-height:44px;padding:6px 18px;background:transparent;font-weight:400}.seg [aria-pressed=true]{background:var(--paper);font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.all{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:20px;padding:20px 24px;border-radius:var(--r);background:var(--paper)}
+.all b{display:block;font-size:22px;font-weight:700;letter-spacing:-.02em}
 .people{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px}
-.people button{height:124px;padding:12px 14px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;overflow:hidden;border-radius:var(--r);font-weight:400}
-.people b{font-size:21px;line-height:1.25}.people small{color:var(--sub);font-size:15px}
+.people button{height:128px;padding:15px 17px 13px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;overflow:hidden;border-radius:18px;background:var(--paper);font-weight:400}
+.people b{font-size:21px;font-weight:600;line-height:1.25}.people small{color:var(--sub);font-size:15px}
 .people canvas{width:100%;flex:1;min-height:0;margin-top:4px}
-.people .done{background:var(--soft);border-color:transparent}
-.people .away{background:transparent}.people .away .state{color:var(--sub)}
-.state{margin-top:auto;color:var(--key);font-size:16px;font-weight:700}
+.people .done,.people .away{background:#e9e9ee}.people .away .state{color:var(--sub)}
+.state{margin-top:auto;color:var(--link);font-size:16px}
 /* 서명판 */
-#pad{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px;background:var(--bg);padding:calc(18px + env(safe-area-inset-top)) 22px calc(18px + env(safe-area-inset-bottom))}
+#pad{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;background:var(--bg);padding:calc(20px + env(safe-area-inset-top)) 24px calc(20px + env(safe-area-inset-bottom))}
 #pad>*{width:100%;max-width:1080px}
 #pad .top{display:flex;gap:16px;align-items:flex-start}#pad .top div{flex:1;min-width:0}
-#pad h2{margin:0;font-size:30px;line-height:1.25}
-#padText{margin-top:4px;font-size:17px;line-height:1.5;max-height:7.5em;overflow:auto}
-.surface{position:relative;flex:1;min-height:0;max-height:560px;background:var(--paper);border:1px solid #b9c7c1;border-radius:16px;overflow:hidden}
-.surface::before{content:"";position:absolute;left:8%;right:8%;top:74%;border-top:2px solid #dbe3df}
+#pad h2{margin:0;font-size:32px;letter-spacing:-.03em;line-height:1.25}
+#padText{margin-top:3px;color:var(--ink);line-height:1.5;max-height:7.5em;overflow:auto}
+.surface{position:relative;flex:1;min-height:0;max-height:560px;background:var(--paper);border-radius:26px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.surface::before{content:"";position:absolute;left:7%;right:7%;top:74%;border-top:1px solid #c7c7cc}
 .surface canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
-.surface span{position:absolute;left:0;right:0;top:calc(74% + 12px);text-align:center;color:#74827c;pointer-events:none}
+.surface span{position:absolute;left:0;right:0;top:calc(74% + 12px);text-align:center;color:#75757a;pointer-events:none}
 #pad .bot{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-#absent{display:flex;gap:8px;align-items:center}#absent:not(:empty){margin-left:10px;padding-left:18px;border-left:1px solid #c3cec9}
-#pad .bot .pri{margin-left:auto;min-width:200px;min-height:62px;font-size:21px}
+#absent{display:flex;gap:8px;align-items:center}#absent:not(:empty){margin-left:8px;padding-left:18px;border-left:1px solid #c7c7cc}
+#pad .bot .pri{margin-left:auto;min-width:210px;min-height:58px;border-radius:29px;font-size:20px}
 /* PDF */
-.pages img{display:block;width:100%;max-width:780px;margin:0 auto 20px;border:1px solid var(--line);background:#fff}
-.sheetpage{position:relative;max-width:900px;margin:0 auto 18px;background:#fff;border:1px solid var(--line);overflow:hidden;cursor:crosshair;touch-action:pan-x pan-y pinch-zoom}
+.pages img{display:block;width:100%;max-width:780px;margin:0 auto 20px;background:#fff;border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.08),0 12px 36px rgba(0,0,0,.09)}
+.sheetpage{position:relative;max-width:900px;margin:0 auto 20px;background:#fff;border-radius:6px;overflow:hidden;cursor:crosshair;touch-action:pan-x pan-y pinch-zoom;box-shadow:0 1px 3px rgba(0,0,0,.08),0 12px 36px rgba(0,0,0,.09)}
 .sheetpage canvas{position:absolute;inset:0;width:100%;height:100%}
 .mark{position:absolute;cursor:pointer}.mark svg{display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
 .mark::before{content:"";position:absolute;inset:-8px}
-.mark.sel{outline:2px dashed var(--key);outline-offset:5px;cursor:move;touch-action:none}
+.mark.sel{outline:2px solid var(--key);outline-offset:4px;border-radius:2px;cursor:move;touch-action:none}
 .bartop{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;justify-content:space-between;max-width:900px;margin:0 auto 12px}
-#tools{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:3;display:flex;gap:4px;width:max-content;max-width:calc(100vw - 16px);padding:6px;background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 30px rgba(20,50,40,.18)}
-#tools button{white-space:nowrap}#tools button:not(.pri){border-color:transparent}
-.check{display:flex;align-items:center;gap:10px;min-height:48px;font-weight:400;cursor:pointer}.check input{width:24px;height:24px;margin:0;accent-color:var(--key)}
-#after{max-width:900px;margin:0 auto 20px}
+#tools{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:3;display:flex;gap:2px;width:max-content;max-width:calc(100vw - 16px);padding:6px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-radius:30px;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 10px 34px rgba(0,0,0,.18)}
+#tools button{white-space:nowrap}#tools button:not(.pri){background:transparent;font-weight:400}
+.check{display:flex;align-items:center;gap:12px;min-height:48px;font-weight:400;font-size:16px;cursor:pointer}
+.check input{appearance:none;-webkit-appearance:none;position:relative;width:52px;height:32px;margin:0;padding:0;border-radius:16px;background:#c9c9ce;cursor:pointer;transition:background .2s}
+.check input::after{content:"";position:absolute;left:2px;top:2px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.2);transition:transform .2s}
+.check input:checked{background:#34c759}.check input:checked::after{transform:translateX(20px)}
+#after{max-width:900px;margin:0 auto 20px}#after div{flex:1 1 260px}
 /* 알림과 확인 창 */
-#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;display:flex;align-items:center;gap:14px;width:max-content;max-width:92vw;background:var(--ink);color:#fff;padding:13px 22px;border-radius:12px;pointer-events:none}
-#toast button{pointer-events:auto;min-height:44px;margin:-8px -14px -8px 0;padding:4px 14px;border:0;background:transparent;color:#9be0cd}
-dialog{width:min(440px,calc(100vw - 32px));padding:26px;border:0;border-radius:18px;color:var(--ink);background:var(--paper);box-shadow:0 20px 60px rgba(10,30,24,.3)}
-dialog::backdrop{background:rgba(14,28,23,.45)}
-dialog h2{font-size:21px;margin:0 0 6px}dialog p{white-space:pre-line}dialog div{display:flex;gap:10px;margin-top:24px}dialog button{flex:1;min-height:52px}
+#toast{position:fixed;left:50%;bottom:calc(98px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;display:flex;align-items:center;gap:14px;width:max-content;max-width:92vw;background:rgba(29,29,31,.92);color:#fff;padding:12px 22px;border-radius:26px;font-size:16px;pointer-events:none}
+#toast button{pointer-events:auto;min-height:44px;margin:-8px -14px -8px 0;padding:4px 14px;background:transparent;color:#6cb8ff}
+dialog{width:min(380px,calc(100vw - 40px));padding:26px 22px 20px;border:0;border-radius:30px;color:var(--ink);background:var(--paper);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+dialog h2{font-size:20px;margin:0 0 6px}dialog p{white-space:pre-line}dialog div{display:flex;gap:10px;margin-top:22px}dialog button{flex:1;min-height:50px;border-radius:25px}
 body,#pad{-webkit-user-select:none;user-select:none}input,textarea{-webkit-user-select:text;user-select:text}
-@media(max-width:900px){.home,.write{grid-template-columns:minmax(0,1fr)}.live{position:static;max-width:400px}}
-@media(max-width:640px){main{padding:20px 14px 60px}header{padding-left:12px;padding-right:12px}.types{grid-template-columns:1fr}.types button{flex-direction:row;align-items:center}.form{grid-template-columns:1fr}.hero{padding:18px;gap:16px}.hero svg{width:64px}
- #pad{padding-left:14px;padding-right:14px;gap:12px}#pad h2{font-size:25px}#absent:not(:empty){margin:0;padding:0;border:0}#pad .bot .pri{width:100%}#pad .bot button{padding:8px 14px}#tools{gap:0}#tools button{padding:8px 11px;font-size:16px}header h1{flex-basis:110px;font-size:18px}header button{padding:8px 13px;font-size:16px}header .back{padding:8px 6px 8px 0}
+@media(min-width:901px){.home section+section h2{margin-top:-41px}}
+@media(max-width:900px){.home,.write{grid-template-columns:minmax(0,1fr)}.live{position:static;max-width:390px;margin:0 auto;width:100%}main.home{max-width:720px}.title{max-width:720px}}
+@media(max-width:640px){main{padding:20px 16px 60px}.title{padding:calc(30px + env(safe-area-inset-top)) 18px 0;font-size:34px}.form{grid-template-columns:minmax(0,1fr)}.hero{padding:22px}
+ header{gap:4px;padding-right:10px}.back{font-size:16px;padding-right:4px}.acts{gap:2px}.acts button{padding:6px 14px;font-size:16px}.acts button:not(.pri){padding:6px 7px}
+ .guide p{font-size:23px}#pad{padding-left:16px;padding-right:16px;gap:12px}#pad h2{font-size:27px}#absent:not(:empty){margin:0;padding:0;border:0}#pad .bot .pri{width:100%}#pad .bot button{padding:8px 16px}#tools{gap:0}#tools button{padding:8px 12px;font-size:16px}
  .people{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-height:560px){#pad{gap:8px;padding-top:10px;padding-bottom:10px}#padText{max-height:3em}#pad .bot .pri{min-height:48px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-height:560px){#pad{gap:8px;padding-top:10px;padding-bottom:10px}#padText{max-height:3em}#pad .bot .pri{min-height:48px}.title{padding-top:20px}}
+@media(prefers-reduced-motion:reduce){*,*::after{transition:none!important}}
+@media(prefers-reduced-transparency:reduce){header,#tools{background:var(--paper)}}
 </style>
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#f2f2f7">
 </head>
 <body>
 <div id="app"></div>
@@ -192,26 +209,23 @@ function ask(title,body,ok='확인',danger=false,cancel='취소'){return new Pro
  document.body.append(d);d.showModal();if(danger)d.querySelector('button').focus()})}
 const tell=(t,b)=>ask(t,b,'확인',false,'');
 
-const BACK=t=>`<button id="back" class="back ghost"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>${t}</button>`;
-const SCRIBBLE='c4-9 8-13 9-9s-6 13-2 12 7-12 9-9-4 9 0 8 5-5 9-5';
-function thumb(k){
- const L=(y,x=14,X=58)=>`<path d="M${x} ${y}H${X}" stroke="#b7c6c0" stroke-width="2.5"/>`,ink=(x,y,s=1)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 0${SCRIBBLE}" fill="none" stroke="#0f5b4c" stroke-width="${(s<1?1.7:2.6)/s}" stroke-linecap="round" stroke-linejoin="round"/>`;
- const body={pdf:L(20,14,44)+L(30)+L(40)+L(50,14,48)+ink(23,76,1.05),
-  training:`<path d="M20 17H52" stroke="#6f847b" stroke-width="3.5"/><path d="M12 28H60V84H12ZM12 42H60M12 56H60M12 70H60M34 28V84" fill="none" stroke="#b7c6c0" stroke-width="2"/>`+ink(38,38,.55)+ink(38,52,.55)+ink(38,66,.55),
-  confirm:`<path d="M20 17H52" stroke="#6f847b" stroke-width="3.5"/>`+L(28)+L(36,14,46)+`<path d="M12 48H60V84H12ZM12 60H60M12 72H60M34 48V84" fill="none" stroke="#b7c6c0" stroke-width="2"/>`+ink(38,57,.5)+ink(38,69,.5),
-  destroy:`<path d="M20 17H52" stroke="#6f847b" stroke-width="3.5"/><path d="M12 26H60V46H12ZM12 36H60M26 26V46" fill="none" stroke="#b7c6c0" stroke-width="2"/>`+L(56,18,54)+L(74,14,30)+ink(35,75,.62)+L(85,14,30)+ink(35,87,.62)}[k];
- return `<svg viewBox="0 0 72 96" aria-hidden="true"><path d="M3 3H53L69 19V93H3Z" fill="#fff" stroke="#9db0a8" stroke-width="2" stroke-linejoin="round"/>${body}</svg>`}
+/* 아이콘: Lucide (lib/LICENSE-lucide) */
+const ICON={pdf:'<path d="M14.364 13.634a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506l4.013-4.009a1 1 0 0 0-3.004-3.004z"/><path d="M14.487 7.858A1 1 0 0 1 14 7V2"/><path d="M20 19.645V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l2.516 2.516"/><path d="M8 18h1"/>',training:'<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>',confirm:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/>',destroy:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',next:'<path d="m9 18 6-6-6-6"/>',prev:'<path d="m15 18-6-6 6-6"/>'};
+const icon=(k,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+const tile=(k,c)=>`<span class="tile" style="--c:${c}">${icon(k)}</span>`;
+const COLOR={training:'#f57c00',confirm:'#28a745',destroy:'#5856d6'};
+const BACK=t=>`<button id="back" class="back">${icon('prev')}${t}</button>`;
 
 const left=d=>d.people.filter(p=>!signed(p)&&!p.note).length;
 function docRow(d,i){
  const n=d.people?d.people.length:0,l=d.people?left(d):0;
  return `<div class="doc"><button class="open" data-open="${i}"><b>${esc(d.title)}</b><span class="note">${d.type==='pdf'?`내 PDF · 서명 ${d.marks.length}개`:`${esc(d.f.date)}${d.f.date?' · ':''}${l?`${n}명 중 ${l}명 남음`:`${n}명 모두 확인`}`}</span>${d.type==='pdf'?'':`<span class="bar"><i style="width:${(n-l)/n*100}%"></i></span>`}</button><button class="del" data-del="${i}" aria-label="${esc(d.title)} 삭제">삭제</button></div>`}
 function home(){
- show(`<header><h1 class="brand"><svg viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="10" fill="#0f5b4c"/><path transform="translate(5 22)" d="M0 0${SCRIBBLE}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>태블릿 서명부</h1></header><main class="home">
- <section><h2>새로 만들기</h2>
- <button id="pick" class="hero">${thumb('pdf')}<span><b>가지고 있는 양식에 서명</b><span class="note">PDF를 불러와 원하는 자리에 바로 서명합니다. 한글 파일은 한글에서 PDF로 저장해 주세요.</span><i>PDF 불러오기</i></span></button><input id="file" type="file" accept="application/pdf,.pdf" hidden>
- <div class="types">${Object.entries(TYPES).map(([k,t])=>`<button data-new="${k}">${thumb(k)}<span><b>${t.name}</b><span class="note">${t.desc}</span></span></button>`).join('')}</div></section>
- <section><h2>이 태블릿에 있는 서명부</h2>${docs.length?docs.map(docRow).join(''):'<p class="empty">만든 서명부가 여기에 모입니다.</p>'}
+ show(`<h1 class="title">서명부</h1><main class="home">
+ <section aria-label="새로 만들기">
+ <button id="pick" class="hero">${tile('pdf','#0071e3')}<b>가지고 있는 양식에 서명</b><span class="note">PDF에서 서명할 자리를 누르기만 하세요. 한글 파일은 PDF로 저장해 불러옵니다.</span><i>PDF 불러오기</i></button><input id="file" type="file" accept="application/pdf,.pdf" hidden>
+ <div class="list types">${Object.entries(TYPES).map(([k,t])=>`<button data-new="${k}">${tile(k,COLOR[k])}<span class="tx"><b>${t.name}</b><span class="note">${t.desc}</span></span>${icon('next','chev')}</button>`).join('')}</div></section>
+ <section><h2>저장된 서명부</h2>${docs.length?`<div class="list">${docs.map(docRow).join('')}</div>`:'<p class="empty">만든 서명부가 여기에 모입니다.</p>'}
  <div class="foot"><p class="note">명단과 서명은 이 태블릿에만 저장되고 인터넷으로 보내지 않습니다. 브라우저 기록을 지우면 함께 사라지니, 서명이 끝나면 바로 PDF로 저장하세요.</p>${get(RKEY)?'<button id="forget">저장된 명단 지우기</button>':''}</div></section></main>`);
  const H=$('#pick');H.onclick=()=>$('#file').click();
  $('#file').onchange=e=>{const x=e.target.files[0];e.target.value='';if(x)importPdf(x)};
@@ -233,7 +247,7 @@ function edit(type,doc){
  const T=TYPES[type], v=k=>doc?doc.f[k]:null;
  const roster=doc?doc.people.map(p=>[p.pos,p.name].filter(Boolean).join('\t')).join('\n'):get(RKEY);
  let dirty=false,timer;
- show(`<header>${BACK(doc?'서명부':'처음')}<h1>${T.name}</h1><button id="go" class="pri">${doc?'고친 내용 저장':'서명 받기'}</button></header><main class="write"><div class="form">
+ show(`<header>${BACK(doc?'서명부':'처음')}<h1>${T.name}</h1><div class="acts"><button id="go" class="pri">${doc?'저장':'서명 받기'}</button></div></header><main class="write"><div class="form">
  <label class="wide">제목<input id="title" value="${esc(doc?doc.title:T.title)}"></label>
  ${T.fields.map(([k,n,ph,multi,def])=>{const val=esc(v(k)??(def?def():''));return `<label class="${multi?'wide':''}">${n}${multi?`<textarea data-f="${k}" placeholder="${ph}">${val}</textarea>`:`<input data-f="${k}" placeholder="${ph}" value="${val}">`}</label>`}).join('')}
  <label class="wide">학교 이름<input id="school" placeholder="예: ○○초등학교" value="${esc(doc?doc.school:get(SKEY))}"></label>
@@ -247,7 +261,7 @@ function edit(type,doc){
  const live=()=>{const im=$('.live img');if(!im)return;const x=collect();if(!x.people.length)x.people=T.people?[{name:'',pos:''}]:[{role:'파기 담당자'},{role:'확인자'}];im.src=render(x)[0]};
  const count=()=>{if(R)$('#count').textContent=`명단 ${parseRoster(R.value).length}명`};
  $('.form').oninput=()=>{dirty=true;count();clearTimeout(timer);timer=setTimeout(live,450)};
- count();live();
+ count();live();fonts.then(live);
  $('#go').onclick=async()=>{
   const x=collect();
   if(!x.people.length||(!T.people&&!x.f.p1)){await tell(T.people?'명단이 비어 있습니다':'파기 담당자가 비어 있습니다',T.people?'서명할 사람을 한 명 이상 써 주세요.':'서명할 사람의 이름을 써 주세요.');(R||$('[data-f=p1]')).focus();return}
@@ -266,7 +280,7 @@ function edit(type,doc){
 let onlyLeft=false;
 function sheet(doc){
  const n=doc.people.length,l=left(doc),many=n>8;if(!l||!many)onlyLeft=false;
- show(`<header>${BACK('처음')}<h1>${esc(doc.title)}<span class="note">${l?`${n}명 중 ${l}명 남음`:`${n}명 모두 확인`}</span></h1><button id="edit">내용 고치기</button>${l?'<button id="pdf">PDF 만들기</button>':''}</header>
+ show(`<header>${BACK('처음')}<h1>${esc(doc.title)}<span class="note">${l?`${n}명 중 ${l}명 남음`:`${n}명 모두 확인`}</span></h1><div class="acts"><button id="edit">편집</button>${l?'<button id="pdf">PDF</button>':''}</div></header>
  <main>${l?`<div class="guide"><p>본인 이름을 눌러 서명하세요</p>${many?`<div class="seg"><button data-s="" aria-pressed="${!onlyLeft}">전체 ${n}</button><button data-s="1" aria-pressed="${onlyLeft}">남은 사람 ${l}</button></div>`:''}</div>`:`<div class="all"><div><b>서명이 모두 끝났습니다</b><span class="note">PDF로 저장해야 안전하게 보관됩니다.</span></div><button id="pdf" class="pri">PDF 만들기</button></div>`}
  <div class="people">${doc.people.map((p,i)=>onlyLeft&&(signed(p)||p.note)?'':`<button data-p="${i}" class="${signed(p)?'done':p.note?'away':''}"><b>${esc(p.name)}</b><small>${esc([p.role,p.pos].filter(Boolean).join(' · '))}</small>${signed(p)?`<canvas role="img" aria-label="서명함"></canvas>`:`<span class="state">${esc(p.note||'서명하기')}</span>`}</button>`).join('')}</div></main>`,home);
  app.querySelectorAll('.people canvas').forEach(c=>{
@@ -285,10 +299,10 @@ function preview(doc){
  const name=`${doc.title}_${doc.f.date||today()}`.replace(/[\\/:*?"<>|\n]/g,' ').replace(/\s+/g,' ').replace(/[. ]+$/,'').slice(0,80)+'.pdf';
  const blob=new Blob([bytes],{type:'application/pdf'}),file=new File([blob],name,{type:'application/pdf'});
  const canShare=!!(navigator.canShare&&navigator.canShare({files:[file]})),l=left(doc);
- show(`<header>${BACK('서명부')}<h1>PDF 확인<span class="note">${l?`아직 서명하지 않은 사람 ${l}명`:'이대로 저장됩니다'}</span></h1>${canShare?'<button id="share">공유하기</button>':''}<button id="dl" class="pri">PDF 저장</button></header><main class="pages"><div id="after" hidden></div>${pages.map((p,i)=>`<img alt="${i+1}쪽" src="${p}">`).join('')}</main>`,()=>sheet(doc));
+ show(`<header>${BACK('서명부')}<h1>PDF 확인<span class="note">${l?`아직 서명하지 않은 사람 ${l}명`:'이대로 저장됩니다'}</span></h1><div class="acts">${canShare?'<button id="share">공유</button>':''}<button id="dl" class="pri">저장</button></div></header><main class="pages"><div id="after" hidden></div>${pages.map((p,i)=>`<img alt="${i+1}쪽" src="${p}">`).join('')}</main>`,()=>sheet(doc));
  const u=URL.createObjectURL(blob);urls.push(u);
  $('#dl').onclick=()=>{const a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();afterSave(doc)};
- if(canShare)$('#share').onclick=()=>navigator.share({files:[file]}).catch(e=>{if(e.name!=='AbortError')toast('공유하지 못했습니다. PDF 저장을 눌러 주세요')});
+ if(canShare)$('#share').onclick=()=>navigator.share({files:[file]}).catch(e=>{if(e.name!=='AbortError')toast('공유하지 못했습니다. 저장을 눌러 주세요')});
 }
 
 /* ---------- 서명판: 획 좌표를 저장해 PDF에서도 선명하게 다시 그림 ---------- */
@@ -373,7 +387,7 @@ function fit(c,t,x,y,w,size,weight=400,align='center'){let s=size;do{c.font=`${w
 function box(c,x,y,w,h,fill){if(fill){c.fillStyle=fill;c.fillRect(x,y,w,h)}c.strokeStyle='#333';c.lineWidth=2;c.strokeRect(x,y,w,h);c.fillStyle='#111'}
 function infoTable(c,rows,y,minH,size){
  const L=250,W=PW-2*M;for(const[n,t]of rows){c.font=`400 ${size}px ${FONT}`;const ls=wrap(c,t,W-L-50),lh=size*1.45,h=Math.max(minH,ls.length*lh+28);
-  box(c,M,y,L,h,'#eef1f6');fit(c,n,M+10,y+h/2,L-20,size,700);box(c,M+L,y,W-L,h);
+  box(c,M,y,L,h,'#f2f2f5');fit(c,n,M+10,y+h/2,L-20,size,700);box(c,M+L,y,W-L,h);
   c.font=`400 ${size}px ${FONT}`;c.textAlign='left';c.textBaseline='middle';ls.forEach((l,i)=>c.fillText(l,M+L+25,y+h/2+(i-(ls.length-1)/2)*lh));y+=h}
  return y}
 function para(c,t,y,size,center){c.font=`400 ${size}px ${FONT}`;const ls=wrap(c,t,PW-2*M-20),lh=size*1.6;c.fillStyle='#111';c.textBaseline='middle';
@@ -393,7 +407,7 @@ function render(doc){
   if(doc.f.statement)y=para(c,doc.f.statement,y,36,true)+40;
   fit(c,doc.f.date||'',M,y+25,PW-2*M,36);y+=110;
   const w=[290,250,330,524],h=150;let x;
-  for(const p of doc.people){x=M;[p.role,p.pos,p.name].forEach((t,i)=>{box(c,x,y,w[i],h,i?null:'#eef1f6');fit(c,t||'',x+10,y+h/2,w[i]-20,36,i===1?400:700);x+=w[i]});
+  for(const p of doc.people){x=M;[p.role,p.pos,p.name].forEach((t,i)=>{box(c,x,y,w[i],h,i?null:'#f2f2f5');fit(c,t||'',x+10,y+h/2,w[i]-20,36,i===1?400:700);x+=w[i]});
    box(c,x,y,w[3],h);if(signed(p)){drawInk(c,p.ink,x+10,y+6,w[3]-20,h-(p.at?44:12),5);if(p.at){c.fillStyle='#444';fit(c,`${new Date(p.at).getFullYear()}. ${at(p.at)} 서명`,x,y+h-20,w[3],23)}}else{c.fillStyle='#888';fit(c,'(서명)',x,y+h/2,w[3],30)}y+=h}
   return finish(doc,[pg]);
  }
@@ -406,7 +420,7 @@ function render(doc){
   const gap=wide?24:0,tw=(PW-2*M-gap*(cols-1))/cols,w=wide?[56,130,156,tw-482,140]:[100,270,290,tw-880,220];
   for(let k=0;k<cols&&n<total;k++){
    const x0=M+k*(tw+gap);let x=x0;
-   ['연번','직위','성명','서명','서명 시각'].forEach((t,i)=>{box(c,x,y,w[i],hh,'#eef1f6');fit(c,t,x+4,y+hh/2,w[i]-8,26,700);x+=w[i]});
+   ['연번','직위','성명','서명','서명 시각'].forEach((t,i)=>{box(c,x,y,w[i],hh,'#f2f2f5');fit(c,t,x+4,y+hh/2,w[i]-8,26,700);x+=w[i]});
    for(let r=0;r<per&&n<total;r++,n++){const p=doc.people[n],yy=y+hh+r*rh;x=x0;
     [n+1,p.pos,p.name].forEach((t,i)=>{box(c,x,yy,w[i],rh);fit(c,String(t||''),x+6,yy+rh/2,w[i]-12,i===2?32:27);x+=w[i]});
     box(c,x,yy,w[3],rh);if(signed(p))drawInk(c,p.ink,x+6,yy+3,w[3]-12,rh-6,3.5);else if(p.note)fit(c,p.note,x,yy+rh/2,w[3],27);
@@ -464,7 +478,7 @@ async function pdfSheet(doc){
  if(!bytes){tell('원본 PDF를 찾지 못했습니다','PDF를 다시 불러와 주세요.');return}
  let pdf;try{pdf=await openPdf(bytes)}catch(e){tell('PDF를 열지 못했습니다','인터넷 연결을 확인하고 다시 해 주세요.');return}
  const pages=[];for(let i=1;i<=pdf.numPages;i++){const page=await pdf.getPage(i);pages.push({page,vp:page.getViewport({scale:1})})}
- show(`<header>${BACK('처음')}<h1>${esc(doc.title)}<span class="note" id="cnt"></span></h1><button id="share" hidden>공유하기</button><button id="dl" class="pri">PDF 저장</button></header>
+ show(`<header>${BACK('처음')}<h1>${esc(doc.title)}<span class="note" id="cnt"></span></h1><div class="acts"><button id="share" hidden>공유</button><button id="dl" class="pri">저장</button></div></header>
  <main style="padding-bottom:140px"><div id="after" hidden></div><div class="bartop"><p class="note">서명을 누르면 옮기거나 크기를 바꿀 수 있습니다.</p><label class="check"><input type="checkbox" id="time" ${doc.time?'checked':''}>서명 시각 넣기</label></div>
  ${pages.map((p,i)=>`<div class="sheetpage" data-i="${i}" style="aspect-ratio:${p.vp.width}/${p.vp.height}"><canvas></canvas><div class="marks"></div></div>`).join('')}</main>
  <div id="tools" hidden><button data-t="small">작게</button><button data-t="big">크게</button><button data-t="redo">다시 쓰기</button><button data-t="del" class="del">지우기</button><button data-t="ok" class="pri">확인</button></div>`,home);
@@ -547,6 +561,8 @@ function makePdf(pages,title){
  const all=new Uint8Array(pos);let q=0;for(const b of parts){all.set(b,q);q+=b.length}return all;
 }
 home();
+/* PDF에도 같은 글꼴이 쓰이도록 미리 받아 둠 */
+const fonts=Promise.all([400,600,700].map(w=>document.fonts.load(`${w} 20px Pretendard`,'가'))).catch(()=>{});
 if('serviceWorker'in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>

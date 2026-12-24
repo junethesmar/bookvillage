@@ -1,5 +1,5 @@
 /* 한 번 연 뒤에는 인터넷 없이도 열리도록 화면 파일만 보관한다. 명단·서명·PDF는 다루지 않는다. */
-const C='tablet-sign-v9', CORE=['./','lib/pdf.min.mjs','lib/pdf.worker.min.mjs','lib/pdf-lib.min.js','icon.png','app.webmanifest','pen.webp',...['Regular','SemiBold','Bold'].map(w=>`fonts/Pretendard-${w}.subset.woff2`)];
+const C='tablet-sign-v10', CORE=['./','lib/pdf.min.mjs','lib/pdf.worker.min.mjs','lib/pdf-lib.min.js','lib/qrcode.mjs','icon.png','app.webmanifest','pen.webp',...['Regular','SemiBold','Bold'].map(w=>`fonts/Pretendard-${w}.subset.woff2`)];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('tablet-sign-')&&n!==C).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{

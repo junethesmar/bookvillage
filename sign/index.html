@@ -4,73 +4,119 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self'; font-src data: blob:; img-src blob: data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self'; font-src data: blob:; img-src 'self' blob: data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
 <title>태블릿 서명부</title>
 <style>
-:root{--ink:#17233c;--sub:#5b667c;--line:#cfd6e2;--bg:#eef1f6;--paper:#fff;--blue:#1f4fa3;--blue-soft:#e4ecfa;--red:#b3261e}
+:root{color-scheme:light;--ink:#14211d;--sub:#56645f;--line:#d5ddd9;--bg:#f1f4f2;--paper:#fff;--key:#0f5b4c;--key-d:#0b4539;--soft:#e2efea;--red:#b3261e;--r:12px}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html,body{margin:0;height:100%}
-body{background:var(--bg);color:var(--ink);font:17px/1.5 "Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent}
 button,input,textarea{font:inherit;color:inherit}
-button{min-height:48px;padding:8px 18px;border:1px solid var(--line);border-radius:8px;background:var(--paper);cursor:pointer;touch-action:manipulation}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #7da2e6;outline-offset:1px}
+button{min-height:48px;padding:8px 18px;border:1px solid var(--line);border-radius:10px;background:var(--paper);font-weight:600;cursor:pointer;touch-action:manipulation;transition:background .12s,border-color .12s}
+@media(hover:hover){button:hover{border-color:#9fb1aa}.pri:hover{background:var(--key-d)}}
+button:active{background:var(--soft)}
+:focus-visible{outline:3px solid #6fb3a2;outline-offset:2px}
 button:disabled{opacity:.4;cursor:default}
-.pri{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+.pri,.pri:active{background:var(--key);border-color:var(--key);color:#fff;font-weight:700}
 .del{color:var(--red)}
-header{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 20px 10px;background:var(--paper);border-bottom:1px solid var(--line)}
-h1{flex:1 1 200px;margin:0;font-size:21px;line-height:1.3}
-main{max-width:1080px;margin:0 auto;padding:24px 20px 60px}
-h2{font-size:18px;margin:0 0 12px}
-section{margin-bottom:36px}
-.types{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
-.types button{text-align:left;padding:18px}
-.types b{display:block;font-size:19px}
-.types span,.note{color:var(--sub);font-size:15px}
-.doc{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 16px;background:var(--paper);border:1px solid var(--line);border-radius:8px;margin-bottom:8px}
-.doc div{flex:1 1 220px}.doc b{display:block}
-label{display:block;margin-bottom:16px;font-weight:700}
-label small{font-weight:400;color:var(--sub);font-size:14px;margin-left:6px}
-input,textarea{display:block;width:100%;margin-top:5px;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);font-weight:400}
-textarea{resize:vertical;min-height:84px}
-.form{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
-.form .wide{grid-column:1/-1}
-.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px}
-.people button{height:112px;padding:10px 14px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;overflow:hidden}
-.people b{font-size:20px;line-height:1.25}.people small{color:var(--sub)}
-.people canvas{width:100%;flex:1;min-height:0}
-.people .done{background:var(--blue-soft);border-color:#a9c0ea}
-.state{margin-top:auto;color:var(--blue);font-size:15px}
-#pad{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;background:var(--bg);padding:calc(14px + env(safe-area-inset-top)) 18px calc(14px + env(safe-area-inset-bottom));gap:12px}
-#pad[hidden]{display:none}
-#pad .top,#pad .bot{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-#pad h2{flex:1 1 200px;margin:0;font-size:25px}
-#pad p{margin:0}
-.surface{position:relative;flex:1;min-height:0;background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.ghost{border-color:transparent;background:transparent}
+.danger,.danger:active{background:var(--red);border-color:var(--red);color:#fff}
+.note{color:var(--sub);font-size:15px;font-weight:400}
+p{margin:0}
+header{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:72px;padding:calc(10px + env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 10px max(20px,env(safe-area-inset-left));background:var(--paper);border-bottom:1px solid var(--line)}
+header h1{flex:1 1 220px;min-width:0;margin:0;font-size:20px;line-height:1.3}
+header h1 .note{display:block;font-size:15px}
+.brand{display:flex;align-items:center;gap:12px}.brand svg{width:38px;height:38px;flex:none}
+.back{padding:8px 14px 8px 8px;display:flex;align-items:center;gap:2px}.back svg{width:24px;height:24px}
+main{max-width:1180px;margin:0 auto;padding:28px 20px 72px}
+h2{font-size:18px;line-height:1.4;margin:0 0 12px}
+/* 첫 화면 */
+.home{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:40px;align-items:start}
+.hero{display:flex;align-items:center;gap:24px;width:100%;padding:24px;text-align:left;border:2px dashed #9dbdb2;border-radius:var(--r);background:var(--paper);font-weight:400}
+.hero.over{background:var(--soft);border-color:var(--key)}
+.hero svg{width:92px;flex:none}.hero b{display:block;font-size:22px;line-height:1.35}
+.hero i{display:inline-block;margin-top:12px;padding:9px 18px;border-radius:9px;background:var(--key);color:#fff;font-style:normal;font-weight:700}
+.types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 0}
+.types button{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:18px;text-align:left;border-radius:var(--r);font-weight:400}
+.types svg{width:58px}.types b{display:block;line-height:1.35}
+.types .note,.hero .note{display:block;margin-top:3px;line-height:1.45}
+.doc{display:flex;align-items:stretch;margin-bottom:10px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.doc button{border:0;border-radius:0}
+.doc .open{flex:1;min-width:0;padding:14px 4px 14px 16px;text-align:left;font-weight:400}
+.doc b{display:block;line-height:1.4}.doc .del{padding:8px 16px;font-size:15px;font-weight:400}
+.bar{display:block;height:6px;margin-top:9px;border-radius:3px;background:#e3e9e6;overflow:hidden}.bar i{display:block;height:100%;background:var(--key)}
+.empty{padding:28px 20px;border:1px solid var(--line);border-radius:var(--r);color:var(--sub);text-align:center}
+.foot{margin-top:24px}.foot button{margin-top:10px;font-size:15px}
+/* 작성 */
+.write{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:36px;align-items:start}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:18px}.form .wide{grid-column:1/-1}
+label{display:block;font-weight:700;font-size:16px}label small{display:block;font-weight:400;color:var(--sub);font-size:15px}
+input,textarea{display:block;width:100%;margin-top:6px;padding:12px 14px;border:1px solid #c3cec9;border-radius:10px;background:var(--paper);font-weight:400;font-size:17px}
+input::placeholder,textarea::placeholder{color:#8a9791}
+textarea{resize:vertical;min-height:88px;line-height:1.5}
+.live{position:sticky;top:96px}.live img{display:block;width:100%;border:1px solid var(--line);background:#fff;aspect-ratio:1654/2339;box-shadow:0 6px 24px rgba(20,50,40,.09)}
+.live p{margin-bottom:8px}
+/* 이름판 */
+.guide{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.guide p{font-size:20px;font-weight:700}
+.seg{display:flex;padding:3px;border-radius:12px;background:#dfe7e3}.seg button{min-height:44px;border:0;background:transparent}.seg [aria-pressed=true]{background:var(--paper)}
+.all{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:20px;padding:18px 20px;border-radius:var(--r);background:var(--soft)}
+.all b{display:block;font-size:20px}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px}
+.people button{height:124px;padding:12px 14px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;overflow:hidden;border-radius:var(--r);font-weight:400}
+.people b{font-size:21px;line-height:1.25}.people small{color:var(--sub);font-size:15px}
+.people canvas{width:100%;flex:1;min-height:0;margin-top:4px}
+.people .done{background:var(--soft);border-color:transparent}
+.people .away{background:transparent}.people .away .state{color:var(--sub)}
+.state{margin-top:auto;color:var(--key);font-size:16px;font-weight:700}
+/* 서명판 */
+#pad{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px;background:var(--bg);padding:calc(18px + env(safe-area-inset-top)) 22px calc(18px + env(safe-area-inset-bottom))}
+#pad>*{width:100%;max-width:1080px}
+#pad .top{display:flex;gap:16px;align-items:flex-start}#pad .top div{flex:1;min-width:0}
+#pad h2{margin:0;font-size:30px;line-height:1.25}
+#padText{margin-top:4px;font-size:17px;line-height:1.5;max-height:7.5em;overflow:auto}
+.surface{position:relative;flex:1;min-height:0;max-height:560px;background:var(--paper);border:1px solid #b9c7c1;border-radius:16px;overflow:hidden}
+.surface::before{content:"";position:absolute;left:8%;right:8%;top:74%;border-top:2px solid #dbe3df}
 .surface canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
-.surface span{position:absolute;inset:0;display:grid;place-items:center;color:#9aa4b7;font-size:22px;pointer-events:none}
-#pad .bot .pri{margin-left:auto;min-width:180px;min-height:58px;font-size:20px}
-.pages img{display:block;width:100%;max-width:760px;margin:0 auto 20px;border:1px solid var(--line);background:#fff}
-#toast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);z-index:9;background:var(--ink);color:#fff;padding:12px 22px;border-radius:8px;max-width:90vw;pointer-events:none}
-#toast[hidden]{display:none}
+.surface span{position:absolute;left:0;right:0;top:calc(74% + 12px);text-align:center;color:#74827c;pointer-events:none}
+#pad .bot{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#absent{display:flex;gap:8px;align-items:center}#absent:not(:empty){margin-left:10px;padding-left:18px;border-left:1px solid #c3cec9}
+#pad .bot .pri{margin-left:auto;min-width:200px;min-height:62px;font-size:21px}
+/* PDF */
+.pages img{display:block;width:100%;max-width:780px;margin:0 auto 20px;border:1px solid var(--line);background:#fff}
 .sheetpage{position:relative;max-width:900px;margin:0 auto 18px;background:#fff;border:1px solid var(--line);overflow:hidden;cursor:crosshair;touch-action:pan-x pan-y pinch-zoom}
 .sheetpage canvas{position:absolute;inset:0;width:100%;height:100%}
 .mark{position:absolute;cursor:pointer}.mark svg{display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
-.mark::before{content:"";position:absolute;inset:-6px}
-.mark.sel{outline:2px dashed var(--blue);outline-offset:5px;cursor:move;touch-action:none}
-#tools{position:fixed;left:0;right:0;bottom:0;z-index:3;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line)}
-#tools[hidden]{display:none}
-.check{display:flex;align-items:center;gap:8px;min-height:44px;margin:0;font-weight:400}.check input{width:22px;height:22px;margin:0}
+.mark::before{content:"";position:absolute;inset:-8px}
+.mark.sel{outline:2px dashed var(--key);outline-offset:5px;cursor:move;touch-action:none}
+.bartop{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;justify-content:space-between;max-width:900px;margin:0 auto 12px}
+#tools{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:3;display:flex;gap:4px;width:max-content;max-width:calc(100vw - 16px);padding:6px;background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 30px rgba(20,50,40,.18)}
+#tools button{white-space:nowrap}#tools button:not(.pri){border-color:transparent}
+.check{display:flex;align-items:center;gap:10px;min-height:48px;font-weight:400;cursor:pointer}.check input{width:24px;height:24px;margin:0;accent-color:var(--key)}
+#after{max-width:900px;margin:0 auto 20px}
+/* 알림과 확인 창 */
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;display:flex;align-items:center;gap:14px;width:max-content;max-width:92vw;background:var(--ink);color:#fff;padding:13px 22px;border-radius:12px;pointer-events:none}
+#toast button{pointer-events:auto;min-height:44px;margin:-8px -14px -8px 0;padding:4px 14px;border:0;background:transparent;color:#9be0cd}
+dialog{width:min(440px,calc(100vw - 32px));padding:26px;border:0;border-radius:18px;color:var(--ink);background:var(--paper);box-shadow:0 20px 60px rgba(10,30,24,.3)}
+dialog::backdrop{background:rgba(14,28,23,.45)}
+dialog h2{font-size:21px;margin:0 0 6px}dialog p{white-space:pre-line}dialog div{display:flex;gap:10px;margin-top:24px}dialog button{flex:1;min-height:52px}
 body,#pad{-webkit-user-select:none;user-select:none}input,textarea{-webkit-user-select:text;user-select:text}
-@media(max-width:640px){.form{grid-template-columns:1fr}main{padding:18px 14px 50px}}
+@media(max-width:900px){.home,.write{grid-template-columns:minmax(0,1fr)}.live{position:static;max-width:400px}}
+@media(max-width:640px){main{padding:20px 14px 60px}header{padding-left:12px;padding-right:12px}.types{grid-template-columns:1fr}.types button{flex-direction:row;align-items:center}.form{grid-template-columns:1fr}.hero{padding:18px;gap:16px}.hero svg{width:64px}
+ #pad{padding-left:14px;padding-right:14px;gap:12px}#pad h2{font-size:25px}#absent:not(:empty){margin:0;padding:0;border:0}#pad .bot .pri{width:100%}#pad .bot button{padding:8px 14px}#tools{gap:0}#tools button{padding:8px 11px;font-size:16px}header h1{flex-basis:110px;font-size:18px}header button{padding:8px 13px;font-size:16px}header .back{padding:8px 6px 8px 0}
+ .people{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-height:560px){#pad{gap:8px;padding-top:10px;padding-bottom:10px}#padText{max-height:3em}#pad .bot .pri{min-height:48px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<meta name="theme-color" content="#ffffff">
 </head>
 <body>
 <div id="app"></div>
 <div id="pad" hidden role="dialog" aria-modal="true" aria-labelledby="padName">
-  <div class="top"><h2 id="padName"></h2><button id="padCancel">취소</button></div>
-  <p id="padText"></p>
-  <div class="surface"><canvas id="ink"></canvas><span id="hint">여기에 서명하세요</span></div>
+  <div class="top"><div><h2 id="padName"></h2><p id="padText"></p></div><button id="padCancel">취소</button></div>
+  <div class="surface"><canvas id="ink"></canvas><span id="hint">손가락이나 펜으로 서명하세요</span></div>
   <div class="bot"><button id="padUndo">한 획 지우기</button><button id="padClear">전체 지우기</button><span id="absent"></span><button id="padOk" class="pri">서명 완료</button></div>
 </div>
 <div id="toast" role="status" hidden></div>
@@ -100,9 +146,11 @@ try{docs=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){docs=[]}
 const get=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
 function save(){
  try{localStorage.setItem(KEY,JSON.stringify(docs));return true}
- catch(e){alert('이 기기에 저장하지 못했습니다. 화면을 닫기 전에 PDF를 먼저 저장하세요.');return false}
+ catch(e){tell('태블릿에 저장하지 못했습니다','저장 공간이 부족할 수 있습니다. 화면을 닫기 전에 PDF를 먼저 저장하세요.');return false}
 }
-let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2200)}
+let tt;
+/* undo를 주면 되돌리기 버튼이 함께 나옴 */
+function toast(m,undo){const t=$('#toast');t.textContent=m;if(undo){const b=document.createElement('button');b.textContent='되돌리기';b.onclick=()=>{t.hidden=true;undo()};t.append(b)}t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,undo?6000:2400)}
 
 /* ---------- 명단 해석 ---------- */
 const POS=/(교사|교감|교장|부장|실장|실무사|주무관|강사|조리사|조리원|영양사|사서|지도사|전담사|지킴이|행정사|상담사|원감|원장)$/;
@@ -119,80 +167,127 @@ function merge(old,next,key){const pool=[...old];return next.map(p=>{const i=poo
 const signed=p=>p.ink&&p.ink.length;
 
 /* ---------- 화면 ---------- */
-let urls=[];
-function show(html){stopPages();urls.forEach(URL.revokeObjectURL);urls=[];app.innerHTML=html;scrollTo(0,0)}
+let urls=[],back=null,skipPop=false;
+/* onBack: 태블릿의 뒤로 버튼과 화면의 뒤로 버튼이 같은 동작을 하게 함 */
+function show(html,onBack){
+ stopPages();$('#toast').hidden=true;urls.forEach(URL.revokeObjectURL);urls=[];app.innerHTML=html;scrollTo(0,0);back=onBack||null;
+ if(back&&!history.state?.in)history.pushState({in:1},'');
+ else if(!back&&history.state?.in){skipPop=true;history.back()}
+ const b=$('#back');if(b)b.onclick=()=>back();keepAwake(!!back);
+}
+addEventListener('popstate',()=>{
+ if(skipPop){skipPop=false;return}
+ const d=$('dialog[open]'),stay=()=>history.pushState({in:1},'');
+ if(d){d.close('');if(back)stay()}else if(cur){stay();leavePad()}else if(back){stay();back()}
+});
+let lock=null,awake=false;
+async function keepAwake(on){awake=on;try{if(on&&!lock&&document.visibilityState==='visible'){lock=await navigator.wakeLock?.request('screen');lock?.addEventListener('release',()=>lock=null)}else if(!on&&lock){lock.release();lock=null}}catch(e){lock=null}}
+document.addEventListener('visibilitychange',()=>{if(awake)keepAwake(true)});
 function on(sel,fn){app.querySelectorAll(sel).forEach(e=>e.onclick=()=>fn(e))}
+/* 확인 창: 확인을 누르면 true */
+function ask(title,body,ok='확인',danger=false,cancel='취소'){return new Promise(done=>{
+ const d=document.createElement('dialog');d.setAttribute('aria-labelledby','dt');
+ d.innerHTML=`<h2 id="dt">${esc(title)}</h2>${body?`<p class="note">${esc(body)}</p>`:''}<div>${cancel?`<button value="">${cancel}</button>`:''}<button value="1" class="${danger?'danger':'pri'}">${ok}</button></div>`;
+ d.querySelectorAll('button').forEach(b=>b.onclick=()=>d.close(b.value));d.onclose=()=>{d.remove();done(d.returnValue==='1')};
+ document.body.append(d);d.showModal();if(danger)d.querySelector('button').focus()})}
+const tell=(t,b)=>ask(t,b,'확인',false,'');
 
+const BACK=t=>`<button id="back" class="back ghost"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>${t}</button>`;
+const SCRIBBLE='c4-9 8-13 9-9s-6 13-2 12 7-12 9-9-4 9 0 8 5-5 9-5';
+function thumb(k){
+ const L=(y,x=14,X=58)=>`<path d="M${x} ${y}H${X}" stroke="#b7c6c0" stroke-width="2.5"/>`,ink=(x,y,s=1)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 0${SCRIBBLE}" fill="none" stroke="#0f5b4c" stroke-width="${(s<1?1.7:2.6)/s}" stroke-linecap="round" stroke-linejoin="round"/>`;
+ const body={pdf:L(20,14,44)+L(30)+L(40)+L(50,14,48)+ink(23,76,1.05),
+  training:`<path d="M20 17H52" stroke="#6f847b" stroke-width="3.5"/><path d="M12 28H60V84H12ZM12 42H60M12 56H60M12 70H60M34 28V84" fill="none" stroke="#b7c6c0" stroke-width="2"/>`+ink(38,38,.55)+ink(38,52,.55)+ink(38,66,.55),
+  confirm:`<path d="M20 17H52" stroke="#6f847b" stroke-width="3.5"/>`+L(28)+L(36,14,46)+`<path d="M12 48H60V84H12ZM12 60H60M12 72H60M34 48V84" fill="none" stroke="#b7c6c0" stroke-width="2"/>`+ink(38,57,.5)+ink(38,69,.5),
+  destroy:`<path d="M20 17H52" stroke="#6f847b" stroke-width="3.5"/><path d="M12 26H60V46H12ZM12 36H60M26 26V46" fill="none" stroke="#b7c6c0" stroke-width="2"/>`+L(56,18,54)+L(74,14,30)+ink(35,75,.62)+L(85,14,30)+ink(35,87,.62)}[k];
+ return `<svg viewBox="0 0 72 96" aria-hidden="true"><path d="M3 3H53L69 19V93H3Z" fill="#fff" stroke="#9db0a8" stroke-width="2" stroke-linejoin="round"/>${body}</svg>`}
+
+const left=d=>d.people.filter(p=>!signed(p)&&!p.note).length;
+function docRow(d,i){
+ const n=d.people?d.people.length:0,l=d.people?left(d):0;
+ return `<div class="doc"><button class="open" data-open="${i}"><b>${esc(d.title)}</b><span class="note">${d.type==='pdf'?`내 PDF · 서명 ${d.marks.length}개`:`${esc(d.f.date)}${d.f.date?' · ':''}${l?`${n}명 중 ${l}명 남음`:`${n}명 모두 확인`}`}</span>${d.type==='pdf'?'':`<span class="bar"><i style="width:${(n-l)/n*100}%"></i></span>`}</button><button class="del" data-del="${i}" aria-label="${esc(d.title)} 삭제">삭제</button></div>`}
 function home(){
- show(`<header><h1>태블릿 서명부</h1></header><main>
- <section><h2>새로 만들기</h2><div class="types"><button id="pick"><b>내 PDF에 서명</b><span>가지고 있는 양식을 불러와 원하는 자리에 서명</span></button>${Object.entries(TYPES).map(([k,t])=>`<button data-new="${k}"><b>${t.name}</b><span>${t.desc}</span></button>`).join('')}</div><input id="file" type="file" accept="application/pdf,.pdf" hidden><p class="note">한글 파일은 한글에서 PDF로 저장한 뒤 불러오세요.</p></section>
- <section><h2>이 기기에 있는 서명부</h2>${docs.length?docs.map((d,i)=>`<div class="doc"><div><b>${esc(d.title)}</b><span class="note">${d.type==='pdf'?`내 PDF · 서명 ${d.marks.length}개`:`${esc(d.f.date)} · ${d.people.length}명 중 ${d.people.filter(signed).length}명 서명`}</span></div><button data-open="${i}" class="pri">열기</button><button data-del="${i}" class="del">삭제</button></div>`).join(''):'<p class="note">아직 없습니다. 위에서 서식을 고르세요.</p>'}</section>
- <p class="note">명단과 서명은 이 기기에만 저장되고 인터넷으로 보내지 않습니다. 브라우저 기록을 지우면 함께 사라지니, 서명이 끝나면 바로 PDF로 저장하세요.</p>${get(RKEY)?'<button id="forget" class="del">저장된 명단 지우기</button>':''}</main>`);
- $('#pick').onclick=()=>$('#file').click();
+ show(`<header><h1 class="brand"><svg viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="10" fill="#0f5b4c"/><path transform="translate(5 22)" d="M0 0${SCRIBBLE}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>태블릿 서명부</h1></header><main class="home">
+ <section><h2>새로 만들기</h2>
+ <button id="pick" class="hero">${thumb('pdf')}<span><b>가지고 있는 양식에 서명</b><span class="note">PDF를 불러와 원하는 자리에 바로 서명합니다. 한글 파일은 한글에서 PDF로 저장해 주세요.</span><i>PDF 불러오기</i></span></button><input id="file" type="file" accept="application/pdf,.pdf" hidden>
+ <div class="types">${Object.entries(TYPES).map(([k,t])=>`<button data-new="${k}">${thumb(k)}<span><b>${t.name}</b><span class="note">${t.desc}</span></span></button>`).join('')}</div></section>
+ <section><h2>이 태블릿에 있는 서명부</h2>${docs.length?docs.map(docRow).join(''):'<p class="empty">만든 서명부가 여기에 모입니다.</p>'}
+ <div class="foot"><p class="note">명단과 서명은 이 태블릿에만 저장되고 인터넷으로 보내지 않습니다. 브라우저 기록을 지우면 함께 사라지니, 서명이 끝나면 바로 PDF로 저장하세요.</p>${get(RKEY)?'<button id="forget">저장된 명단 지우기</button>':''}</div></section></main>`);
+ const H=$('#pick');H.onclick=()=>$('#file').click();
  $('#file').onchange=e=>{const x=e.target.files[0];e.target.value='';if(x)importPdf(x)};
- if($('#forget'))$('#forget').onclick=()=>{if(confirm('다음 서명부에 미리 채워지는 명단을 지울까요?\n이미 만든 서명부는 그대로 남습니다.')){try{localStorage.removeItem(RKEY)}catch(e){}home();toast('저장된 명단을 지웠습니다')}};
+ H.ondragover=e=>{e.preventDefault();H.classList.add('over')};H.ondragleave=()=>H.classList.remove('over');
+ H.ondrop=e=>{e.preventDefault();H.classList.remove('over');const x=e.dataTransfer.files[0];if(x)importPdf(x)};
+ if($('#forget'))$('#forget').onclick=async()=>{if(await ask('저장된 명단을 지울까요?','다음 서명부를 만들 때 미리 채워지는 명단입니다. 이미 만든 서명부는 그대로 남습니다.','지우기',true)){try{localStorage.removeItem(RKEY)}catch(e){}home();toast('저장된 명단을 지웠습니다')}};
  on('[data-new]',e=>edit(e.dataset.new));
  on('[data-open]',e=>{const d=docs[+e.dataset.open];d.type==='pdf'?pdfSheet(d):sheet(d)});
- on('[data-del]',e=>{const d=docs[+e.dataset.del];if(confirm(`'${d.title}'을(를) 이 기기에서 삭제할까요?\nPDF로 저장하지 않은 서명은 되살릴 수 없습니다.`)){docs=docs.filter(x=>x!==d);save();if(d.type==='pdf')files.del(d.id);home()}});
+ on('[data-del]',e=>removeDoc(docs[+e.dataset.del]));
 }
+async function removeDoc(d){
+ if(!await ask('서명부를 삭제할까요?',`'${d.title}'\nPDF로 저장하지 않은 서명은 되살릴 수 없습니다.`,'삭제',true))return;
+ docs=docs.filter(x=>x!==d);save();if(d.type==='pdf')files.del(d.id);home();toast('서명부를 삭제했습니다');
+}
+/* 저장한 다음 할 일 안내 */
+function afterSave(d){const a=$('#after');if(!a)return;a.hidden=false;a.className='all';a.innerHTML='<div><b>PDF를 저장했습니다</b><span class="note">파일이 열리는지 확인한 뒤 K-에듀파인에 첨부하세요. 함께 쓰는 태블릿이면 서명부를 삭제하세요.</span></div><button class="del">이 서명부 삭제</button>';a.querySelector('button').onclick=()=>removeDoc(d);scrollTo({top:0})}
 
 function edit(type,doc){
  const T=TYPES[type], v=k=>doc?doc.f[k]:null;
  const roster=doc?doc.people.map(p=>[p.pos,p.name].filter(Boolean).join('\t')).join('\n'):get(RKEY);
- show(`<header><h1>${T.name}</h1><button id="back">취소</button><button id="go" class="pri">${doc?'고친 내용 저장':'서명 받기'}</button></header><main><div class="form">
+ let dirty=false,timer;
+ show(`<header>${BACK(doc?'서명부':'처음')}<h1>${T.name}</h1><button id="go" class="pri">${doc?'고친 내용 저장':'서명 받기'}</button></header><main class="write"><div class="form">
  <label class="wide">제목<input id="title" value="${esc(doc?doc.title:T.title)}"></label>
  ${T.fields.map(([k,n,ph,multi,def])=>{const val=esc(v(k)??(def?def():''));return `<label class="${multi?'wide':''}">${n}${multi?`<textarea data-f="${k}" placeholder="${ph}">${val}</textarea>`:`<input data-f="${k}" placeholder="${ph}" value="${val}">`}</label>`}).join('')}
  <label class="wide">학교 이름<input id="school" placeholder="예: ○○초등학교" value="${esc(doc?doc.school:get(SKEY))}"></label>
- ${T.people?`<label class="wide">명단<small>한 줄에 한 명. 엑셀에서 직위와 이름 칸을 복사해 붙여넣어도 됩니다.</small><textarea id="roster" rows="12" placeholder="교장 홍길동&#10;교사 김하늘&#10;이바다">${esc(roster)}</textarea></label><p class="wide note" id="count"></p>`:''}
- </div></main>`);
+ ${T.people?`<label class="wide"><span id="count"></span><small>한 줄에 한 명씩 씁니다. 엑셀에서 직위와 이름 칸을 복사해 붙여넣어도 됩니다.</small><textarea id="roster" rows="12" placeholder="교장 홍길동&#10;교사 김하늘&#10;이바다">${esc(roster)}</textarea></label>`:''}
+ </div><aside class="live"><p class="note">미리보기</p><img alt="서명부 미리보기"></aside></main>`,async()=>{if(!dirty||await ask('작성을 그만둘까요?','지금까지 고친 내용은 저장되지 않습니다.','그만두기',true,'계속 쓰기'))doc?sheet(doc):home()});
  const R=$('#roster');
- if(R){const c=()=>$('#count').textContent=`${parseRoster(R.value).length}명`;R.oninput=c;c()}
- $('#back').onclick=()=>doc?sheet(doc):home();
- $('#go').onclick=()=>{
-  const f={};app.querySelectorAll('[data-f]').forEach(e=>f[e.dataset.f]=e.value.trim());
-  let next;
-  if(T.people)next=parseRoster(R.value);
-  else next=[['p1','파기 담당자'],['p2','확인자']].filter(([k])=>f[k]).map(([k,role])=>({...parsePerson(f[k]),role}));
-  if(!next.length){alert(T.people?'명단을 한 명 이상 넣어 주세요.':'파기 담당자 이름을 넣어 주세요.');return}
+ const collect=()=>{const f={};app.querySelectorAll('[data-f]').forEach(e=>f[e.dataset.f]=e.value.trim());
+  const next=T.people?parseRoster(R.value):[['p1','파기 담당자'],['p2','확인자']].filter(([k])=>f[k]).map(([k,role])=>({...parsePerson(f[k]),role}));
   const key=p=>[p.role,p.pos,p.name].join('|');
-  const people=doc?merge(doc.people,next,key):next;
-  const n=doc?doc.people.filter(signed).length:0, m=people.filter(signed).length;
-  if(m<n&&!confirm(`명단에서 빠지거나 이름이 바뀐 ${n-m}명의 서명이 지워집니다. 계속할까요?`))return;
+  return{type,title:$('#title').value.trim()||T.title,school:$('#school').value.trim(),f,people:doc?merge(doc.people,next,key):next}};
+ const live=()=>{const im=$('.live img');if(!im)return;const x=collect();if(!x.people.length)x.people=T.people?[{name:'',pos:''}]:[{role:'파기 담당자'},{role:'확인자'}];im.src=render(x)[0]};
+ const count=()=>{if(R)$('#count').textContent=`명단 ${parseRoster(R.value).length}명`};
+ $('.form').oninput=()=>{dirty=true;count();clearTimeout(timer);timer=setTimeout(live,450)};
+ count();live();
+ $('#go').onclick=async()=>{
+  const x=collect();
+  if(!x.people.length||(!T.people&&!x.f.p1)){await tell(T.people?'명단이 비어 있습니다':'파기 담당자가 비어 있습니다',T.people?'서명할 사람을 한 명 이상 써 주세요.':'서명할 사람의 이름을 써 주세요.');(R||$('[data-f=p1]')).focus();return}
+  const n=doc?doc.people.filter(signed).length:0, m=x.people.filter(signed).length;
+  if(m<n&&!await ask(`${n-m}명의 서명이 지워집니다`,'명단에서 빠졌거나 이름, 직위가 바뀐 사람의 서명입니다.','지우고 저장',true))return;
   /* 이미 서명한 사람이 있는데 본문을 바꾸면 서명한 내용과 달라지므로 확인 */
-  const title=$('#title').value.trim()||T.title, school=$('#school').value.trim();
-  const body=x=>JSON.stringify(Object.entries(x).filter(([k])=>k!=='p1'&&k!=='p2'));
-  if(m&&(doc.title!==title||body(doc.f)!==body(f))&&!confirm(`이미 ${m}명이 서명했습니다. 문서 내용을 바꾸면 그분들이 본 내용과 달라집니다. 그래도 바꿀까요?`))return;
+  const body=f=>JSON.stringify(Object.entries(f).filter(([k])=>k!=='p1'&&k!=='p2'));
+  if(m&&(doc.title!==x.title||body(doc.f)!==body(x.f))&&!await ask('문서 내용을 바꿀까요?',`이미 ${m}명이 서명했습니다. 바꾸면 그분들이 보고 서명한 내용과 달라집니다.`,'바꾸기',true))return;
   if(!doc){doc={type};docs.unshift(doc)}
-  Object.assign(doc,{title,school,f,people});
-  try{localStorage.setItem(SKEY,school);if(R)localStorage.setItem(RKEY,R.value)}catch(e){}
-  save();sheet(doc);
+  Object.assign(doc,x);
+  try{localStorage.setItem(SKEY,x.school);if(R)localStorage.setItem(RKEY,R.value)}catch(e){}
+  clearTimeout(timer);save();sheet(doc);
  };
 }
 
+let onlyLeft=false;
 function sheet(doc){
- const n=doc.people.filter(signed).length;
- show(`<header><h1>${esc(doc.title)}<br><span class="note">${doc.people.length}명 중 ${n}명 서명</span></h1><button id="home">목록</button><button id="edit">내용 고치기</button><button id="pdf" class="pri">PDF 만들기</button></header>
- <main><p class="note" style="margin-top:0">본인 이름을 누르고 서명하세요.</p><div class="people">${doc.people.map((p,i)=>`<button data-p="${i}" class="${signed(p)?'done':''}"><b>${esc(p.name)}</b><small>${esc([p.role,p.pos].filter(Boolean).join(' · '))}</small>${signed(p)?`<canvas aria-label="서명함"></canvas>`:`<span class="state">${esc(p.note||'서명하기')}</span>`}</button>`).join('')}</div></main>`);
+ const n=doc.people.length,l=left(doc),many=n>8;if(!l||!many)onlyLeft=false;
+ show(`<header>${BACK('처음')}<h1>${esc(doc.title)}<span class="note">${l?`${n}명 중 ${l}명 남음`:`${n}명 모두 확인`}</span></h1><button id="edit">내용 고치기</button>${l?'<button id="pdf">PDF 만들기</button>':''}</header>
+ <main>${l?`<div class="guide"><p>본인 이름을 눌러 서명하세요</p>${many?`<div class="seg"><button data-s="" aria-pressed="${!onlyLeft}">전체 ${n}</button><button data-s="1" aria-pressed="${onlyLeft}">남은 사람 ${l}</button></div>`:''}</div>`:`<div class="all"><div><b>서명이 모두 끝났습니다</b><span class="note">PDF로 저장해야 안전하게 보관됩니다.</span></div><button id="pdf" class="pri">PDF 만들기</button></div>`}
+ <div class="people">${doc.people.map((p,i)=>onlyLeft&&(signed(p)||p.note)?'':`<button data-p="${i}" class="${signed(p)?'done':p.note?'away':''}"><b>${esc(p.name)}</b><small>${esc([p.role,p.pos].filter(Boolean).join(' · '))}</small>${signed(p)?`<canvas role="img" aria-label="서명함"></canvas>`:`<span class="state">${esc(p.note||'서명하기')}</span>`}</button>`).join('')}</div></main>`,home);
  app.querySelectorAll('.people canvas').forEach(c=>{
   const i=+c.parentNode.dataset.p,r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=r.width*d;c.height=r.height*d;
   drawInk(c.getContext('2d'),doc.people[i].ink,0,0,c.width,c.height,2*d);
  });
- on('[data-p]',e=>{const p=doc.people[+e.dataset.p];
-  if(signed(p)&&!confirm(`${p.name} 님은 이미 서명했습니다. 다시 서명할까요?`))return;
+ on('[data-s]',e=>{onlyLeft=!!e.dataset.s;sheet(doc)});
+ on('[data-p]',async e=>{const p=doc.people[+e.dataset.p];
+  if(signed(p)&&!await ask('다시 서명할까요?',`${p.name} 님은 이미 서명했습니다. 새로 서명하면 지금 서명을 대신합니다.`,'다시 서명'))return;
   signPerson(doc,p)});
- $('#home').onclick=home;$('#edit').onclick=()=>edit(doc.type,doc);$('#pdf').onclick=()=>preview(doc);
+ $('#edit').onclick=()=>edit(doc.type,doc);$('#pdf').onclick=()=>preview(doc);
 }
 
 function preview(doc){
  const pages=render(doc),bytes=makePdf(pages,doc.title);
  const name=`${doc.title}_${doc.f.date||today()}`.replace(/[\\/:*?"<>|\n]/g,' ').replace(/\s+/g,' ').replace(/[. ]+$/,'').slice(0,80)+'.pdf';
  const blob=new Blob([bytes],{type:'application/pdf'}),file=new File([blob],name,{type:'application/pdf'});
- const canShare=!!(navigator.canShare&&navigator.canShare({files:[file]}));
- const left=doc.people.filter(p=>!signed(p)&&!p.note).length;
- show(`<header><h1>PDF 확인${left?`<br><span class="note">아직 서명하지 않은 사람 ${left}명</span>`:''}</h1><button id="back">돌아가기</button>${canShare?'<button id="share">공유하기</button>':''}<button id="dl" class="pri">PDF 저장</button></header><main class="pages">${pages.map((p,i)=>`<img alt="${i+1}쪽" src="${p}">`).join('')}</main>`);
+ const canShare=!!(navigator.canShare&&navigator.canShare({files:[file]})),l=left(doc);
+ show(`<header>${BACK('서명부')}<h1>PDF 확인<span class="note">${l?`아직 서명하지 않은 사람 ${l}명`:'이대로 저장됩니다'}</span></h1>${canShare?'<button id="share">공유하기</button>':''}<button id="dl" class="pri">PDF 저장</button></header><main class="pages"><div id="after" hidden></div>${pages.map((p,i)=>`<img alt="${i+1}쪽" src="${p}">`).join('')}</main>`,()=>sheet(doc));
  const u=URL.createObjectURL(blob);urls.push(u);
- $('#back').onclick=()=>sheet(doc);
- $('#dl').onclick=()=>{const a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();toast('PDF 저장을 시작했습니다')};
+ $('#dl').onclick=()=>{const a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();afterSave(doc)};
  if(canShare)$('#share').onclick=()=>navigator.share({files:[file]}).catch(e=>{if(e.name!=='AbortError')toast('공유하지 못했습니다. PDF 저장을 눌러 주세요')});
 }
 
@@ -204,14 +299,14 @@ function openPad(o){
  $('#toast').hidden=true;cur=o;strokes=[];live=null;pid=null;
  $('#padName').textContent=o.name;$('#padText').textContent=o.text;
  $('#absent').innerHTML=(o.notes||[]).map(x=>`<button data-a="${x}">${x}</button>`).join(' ');
- $('#absent').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(o.note(b.dataset.a)!==false)closePad()});
+ $('#absent').querySelectorAll('button').forEach(b=>b.onclick=async()=>{if(await o.note(b.dataset.a)!==false)closePad()});
  $('#pad').hidden=false;document.body.style.overflow='hidden';app.inert=true;fitPad();
 }
 function closePad(){cur=null;$('#pad').hidden=true;document.body.style.overflow='';app.inert=false}
 function signPerson(doc,p){
- const end=m=>{const y=scrollY,ok=save();sheet(doc);scrollTo(0,y);if(ok)toast(m)};
- openPad({name:[p.role,p.pos,p.name].filter(Boolean).join(' '),text:doc.f.statement||doc.title,notes:TYPES[doc.type].people?['출장','연가','불참']:[],
-  note(x){if(signed(p)&&!confirm(`기존 서명을 지우고 ${x}(으)로 표시할까요?`))return false;delete p.ink;delete p.at;p.note=x;end(`${p.name} 님을 ${x}(으)로 표시했습니다`)},
+ const end=m=>{const y=scrollY,ok=save();sheet(doc);scrollTo(0,left(doc)?y:0);if(ok)toast(m)};
+ openPad({name:[p.role,p.pos,p.name].filter(Boolean).join(' '),text:doc.f.statement||doc.title,notes:TYPES[doc.type].people?['출장','연가','불참',...(p.note?['표시 지우기']:[])]:[],
+  async note(x){if(signed(p)&&!await ask(`${x} 표시로 바꿀까요?`,`${p.name} 님의 지금 서명은 지워집니다.`,'바꾸기',true))return false;delete p.ink;delete p.at;if(x==='표시 지우기'){delete p.note;end(`${p.name} 님의 표시를 지웠습니다`);return}p.note=x;end(`${p.name} 님: ${x}`)},
   done(k){p.ink=k;p.at=Date.now();delete p.note;end(`${p.name} 님 서명을 저장했습니다`)}});
 }
 function fitPad(){const r=ink.getBoundingClientRect(),d=devicePixelRatio||1;ink.width=Math.round(r.width*d);ink.height=Math.round(r.height*d);paint()}
@@ -257,7 +352,9 @@ const up=e=>{if(e.pointerId===pid){live=null;pid=null}};
 ink.addEventListener('pointerup',up);ink.addEventListener('pointercancel',up);
 $('#padUndo').onclick=()=>{strokes.pop();live=null;paint()};
 $('#padClear').onclick=()=>{strokes=[];live=null;paint()};
-$('#padCancel').onclick=()=>closePad();
+/* 쓰던 서명이 있으면 실수로 닫히지 않게 확인 */
+async function leavePad(){if(!strokes.length||await ask('서명을 그만둘까요?','지금 쓴 서명은 저장되지 않습니다.','그만두기',true,'계속 쓰기'))closePad()}
+$('#padCancel').onclick=leavePad;
 $('#padOk').onclick=()=>{
  const len=strokes.reduce((t,s)=>t+s.slice(1).reduce((u,p,i)=>u+Math.hypot(p[0]-s[i][0],p[1]-s[i][1]),0),0);
  if(len<40){toast('서명이 너무 짧습니다. 다시 써 주세요');return}
@@ -334,7 +431,7 @@ const loadJs=async()=>{if(pdfjs)return;const m=await import('./lib/pdf.min.mjs')
 const loadLib=()=>plib||=new Promise((ok,no)=>{const e=document.createElement('script');e.src='lib/pdf-lib.min.js';e.onload=()=>ok(window.PDFLib);e.onerror=()=>{plib=null;no(Error('lib'))};document.head.append(e)});
 const openPdf=async b=>{await loadJs();return pdfjs.getDocument({data:b.slice(),isEvalSupported:false,cMapUrl:'./lib/cmaps/',cMapPacked:true}).promise};
 async function importPdf(file){
- if(location.protocol==='file:'){alert('이 기능은 인터넷 주소로 열었을 때만 쓸 수 있습니다.');return}
+ if(location.protocol==='file:'){tell('인터넷 주소로 열어 주세요','PDF 불러오기는 파일로 연 화면에서는 쓸 수 없습니다.');return}
  toast('PDF를 여는 중입니다');
  try{
   const b=new Uint8Array(await file.arrayBuffer());
@@ -342,10 +439,12 @@ async function importPdf(file){
   /* 서명을 다 받은 뒤 저장이 막히지 않도록 미리 확인 */
   await (await loadLib()).PDFDocument.load(b,{updateMetadata:false});
   const doc={type:'pdf',id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),title:file.name.replace(/\.pdf$/i,''),marks:[],h:18,time:true};
-  await files.put(doc.id,b).catch(()=>alert('PDF를 이 기기에 보관하지 못했습니다. 화면을 닫기 전에 서명한 PDF를 저장하세요.'));
+  await files.put(doc.id,b).catch(()=>tell('PDF를 태블릿에 보관하지 못했습니다','화면을 닫기 전에 서명한 PDF를 저장하세요.'));
   docs.unshift(doc);save();$('#toast').hidden=true;pdfSheet(doc);
  }catch(e){console.warn(e);$('#toast').hidden=true;
-  alert(e.name==='PasswordException'||/encrypt/i.test(e.message)?'암호나 편집 제한이 걸린 PDF라 서명할 수 없습니다. 제한을 풀고 다시 저장한 파일을 불러오세요.':/lib|import|fetch/i.test(e.message)?'필요한 파일을 받지 못했습니다. 인터넷 연결을 확인하고 다시 해 주세요.':'PDF를 열지 못했습니다. 다른 방법으로 PDF를 다시 저장해 불러와 주세요.')}
+  if(e.name==='PasswordException'||/encrypt/i.test(e.message))tell('제한이 걸린 PDF입니다','암호나 편집 제한이 있으면 서명할 수 없습니다. 제한을 풀고 다시 저장한 파일을 불러오세요.');
+  else if(/lib|import|fetch/i.test(e.message))tell('필요한 파일을 받지 못했습니다','인터넷 연결을 확인하고 다시 해 주세요.');
+  else tell('PDF를 열지 못했습니다','PDF가 맞는지 확인하고, 다시 저장한 파일로 불러와 주세요.')}
 }
 /* 서명 위치와 크기 단위는 PDF 포인트(pt), 원점은 보이는 쪽의 왼쪽 위 */
 function geo(m){const b=bounds(m.ink),k=Math.min(m.h*3.2/b.W,m.h/b.H),w=b.W*k,h=b.H*k;return{k,w,h,ox:m.x-b.cx*k,oy:m.y-b.cy*k,lw:Math.max(.6,m.h*.036)}}
@@ -362,13 +461,13 @@ let view=null;
 function stopPages(){if(!view)return;view.io.disconnect();view.pdf.destroy();view=null}
 async function pdfSheet(doc){
  const bytes=await files.get(doc.id);
- if(!bytes){alert('이 기기에서 원본 PDF를 찾지 못했습니다. PDF를 다시 불러와 주세요.');return}
- let pdf;try{pdf=await openPdf(bytes)}catch(e){alert('PDF를 열지 못했습니다. 인터넷 연결을 확인하고 다시 해 주세요.');return}
+ if(!bytes){tell('원본 PDF를 찾지 못했습니다','PDF를 다시 불러와 주세요.');return}
+ let pdf;try{pdf=await openPdf(bytes)}catch(e){tell('PDF를 열지 못했습니다','인터넷 연결을 확인하고 다시 해 주세요.');return}
  const pages=[];for(let i=1;i<=pdf.numPages;i++){const page=await pdf.getPage(i);pages.push({page,vp:page.getViewport({scale:1})})}
- show(`<header><h1>${esc(doc.title)}<br><span class="note" id="cnt"></span></h1><button id="home">목록</button><button id="share" hidden>공유하기</button><button id="dl" class="pri">PDF 저장</button></header>
- <main style="padding-bottom:120px"><p class="note" style="margin-top:0">서명할 자리를 누르세요. 서명한 뒤 그 서명을 누르면 옮기거나 크기를 바꿀 수 있습니다.</p><label class="check"><input type="checkbox" id="time" ${doc.time?'checked':''}>서명 아래에 서명 시각 넣기</label><br>
+ show(`<header>${BACK('처음')}<h1>${esc(doc.title)}<span class="note" id="cnt"></span></h1><button id="share" hidden>공유하기</button><button id="dl" class="pri">PDF 저장</button></header>
+ <main style="padding-bottom:140px"><div id="after" hidden></div><div class="bartop"><p class="note">서명을 누르면 옮기거나 크기를 바꿀 수 있습니다.</p><label class="check"><input type="checkbox" id="time" ${doc.time?'checked':''}>서명 시각 넣기</label></div>
  ${pages.map((p,i)=>`<div class="sheetpage" data-i="${i}" style="aspect-ratio:${p.vp.width}/${p.vp.height}"><canvas></canvas><div class="marks"></div></div>`).join('')}</main>
- <div id="tools" hidden><button data-t="small">작게</button><button data-t="big">크게</button><button data-t="redo">다시 쓰기</button><button data-t="del" class="del">지우기</button><button data-t="ok" class="pri">확인</button></div>`);
+ <div id="tools" hidden><button data-t="small">작게</button><button data-t="big">크게</button><button data-t="redo">다시 쓰기</button><button data-t="del" class="del">지우기</button><button data-t="ok" class="pri">확인</button></div>`,home);
  const els=[...app.querySelectorAll('.sheetpage')];let sel=null,drag=null,moved=false;
  /* 보이는 쪽만 그려서 태블릿 메모리를 아낌 */
  const io=new IntersectionObserver(es=>es.forEach(e=>{const P=pages[+e.target.dataset.i],c=e.target.querySelector('canvas');
@@ -378,7 +477,7 @@ async function pdfSheet(doc){
  view={io,pdf};els.forEach(e=>io.observe(e));
  const draw=()=>{els.forEach((el,i)=>{const{width:W,height:H}=pages[i].vp;el.querySelector('.marks').innerHTML=doc.marks.map((m,n)=>{if(m.p!==i)return'';const g=geo(m);
    return `<div class="mark${m===sel?' sel':''}" data-m="${n}" style="left:${(m.x-g.w/2)/W*100}%;top:${(m.y-g.h/2)/H*100}%;width:${g.w/W*100}%;height:${g.h/H*100}%">${markSvg(m,doc.time)}</div>`}).join('')});
-  $('#tools').hidden=!sel;$('#cnt').textContent=`서명 ${doc.marks.length}개`};
+  $('#tools').hidden=!sel;$('#cnt').textContent=doc.marks.length?`서명 ${doc.marks.length}개`:'서명할 자리를 누르세요'};
  const pos=(e,el)=>{const r=el.getBoundingClientRect(),v=pages[+el.dataset.i].vp;return[(e.clientX-r.left-el.clientLeft)/el.clientWidth*v.width,(e.clientY-r.top-el.clientTop)/el.clientHeight*v.height]};
  els.forEach(el=>{
   const i=+el.dataset.i,v=pages[i].vp;
@@ -397,17 +496,16 @@ async function pdfSheet(doc){
   }});
  app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const t=b.dataset.t,m=sel,v=pages[m.p].vp;
   if(t==='ok')sel=null;
-  else if(t==='del'){if(!confirm('이 서명을 지울까요?'))return;doc.marks.splice(doc.marks.indexOf(m),1);sel=null}
+  else if(t==='del'){const n=doc.marks.indexOf(m);doc.marks.splice(n,1);sel=null;toast('서명을 지웠습니다',()=>{doc.marks.splice(n,0,m);save();if(view?.pdf===pdf)draw()})}
   else if(t==='redo'){openPad({name:'다시 서명',text:doc.title,done(ink){m.ink=ink;m.at=Date.now();keepIn(m,v.width,v.height);save();draw()}});return}
   /* 바꾼 크기는 다음 서명에도 적용 */
   else{doc.h=m.h=Math.min(150,Math.max(8,m.h*(t==='big'?1.15:1/1.15)));keepIn(m,v.width,v.height)}
   save();draw()});
  $('#time').onchange=e=>{doc.time=e.target.checked;save();draw()};
- $('#home').onclick=home;
  const name=doc.title.slice(0,80)+'_서명.pdf';
  const build=async()=>new Blob([await stampPdf(bytes,doc,pages.map(p=>p.vp.transform))],{type:'application/pdf'});
- const guard=fn=>async()=>{if(!doc.marks.length){toast('아직 서명이 없습니다');return}try{await fn()}catch(e){if(e.name!=='AbortError'){console.warn(e);alert('PDF를 만들지 못했습니다. 다시 한번 눌러 주세요.')}}};
- $('#dl').onclick=guard(async()=>{const u=URL.createObjectURL(await build()),a=document.createElement('a');urls.push(u);a.href=u;a.download=name;document.body.append(a);a.click();a.remove();toast('PDF 저장을 시작했습니다')});
+ const guard=fn=>async()=>{if(!doc.marks.length){toast('아직 서명이 없습니다');return}try{await fn()}catch(e){if(e.name!=='AbortError'){console.warn(e);tell('PDF를 만들지 못했습니다','다시 한번 눌러 주세요.')}}};
+ $('#dl').onclick=guard(async()=>{const u=URL.createObjectURL(await build()),a=document.createElement('a');urls.push(u);a.href=u;a.download=name;document.body.append(a);a.click();a.remove();afterSave(doc)});
  try{$('#share').hidden=!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'a.pdf',{type:'application/pdf'})]}))}catch(e){}
  $('#share').onclick=guard(async()=>navigator.share({files:[new File([await build()],name,{type:'application/pdf'})]}));
  draw();

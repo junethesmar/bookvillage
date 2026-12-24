@@ -152,6 +152,31 @@ body,#pad{-webkit-user-select:none;user-select:none}input,textarea{-webkit-user-
 @media(max-height:560px){#pad{gap:8px;padding-top:10px;padding-bottom:10px}#padText{max-height:3em}#pad .bot .pri{min-height:48px}}
 @media(prefers-reduced-motion:reduce){*,*::after{transition:none!important}}
 @media(prefers-reduced-transparency:reduce){#tabs,#tools,#cont{background:var(--paper)}}
+/* 첫 화면은 밀리지 않게 한 화면에 고정. 가로로 눕힌 휴대폰처럼 아주 낮은 화면에서만 스크롤 */
+@media(min-height:500px){
+ .still,.still body{height:100%;overflow:hidden;overscroll-behavior:none}
+ .still .home{position:fixed;top:0;left:0;right:0;bottom:calc(69px + env(safe-area-inset-bottom));padding-top:calc(24px + env(safe-area-inset-top));padding-bottom:24px;grid-template-rows:minmax(0,1fr);overflow:hidden;touch-action:pinch-zoom}
+ .still .home .panel{display:flex;flex-direction:column;max-height:100%;min-height:0;overflow:hidden}
+ .still .home .panel>*{flex:none}
+ .still .home .panel>.list{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom}
+}
+@media(min-height:500px) and (max-height:830px) and (min-width:641px),(min-height:500px) and (min-width:641px) and (max-width:900px){
+ .still .home .panel{padding:20px 24px 14px}.still .brand{margin-bottom:12px}.still .hero{padding:20px 24px}.still .hero b{font-size:29px}.still .hero .note{margin-top:6px}.still .hero img{width:min(34%,150px)}.still .hero i{margin-top:16px;min-height:52px}
+ .still .types{margin-top:18px}.still .types h2{margin-bottom:4px}.still .types button{padding:9px 4px 9px 0}.still .tile:not(.gray){width:50px;height:50px;border-radius:15px}}
+@media(min-height:500px) and (max-height:690px) and (min-width:641px){.still .home{padding-top:12px;padding-bottom:12px}.still .home .panel{padding-top:12px;padding-bottom:6px}.still .hero{padding:14px 22px}.still .hero b{font-size:25px}.still .hero i{margin-top:10px;min-height:48px}.still .types{margin-top:12px}.still .types button{padding:5px 4px 5px 0}.still .tile:not(.gray){width:44px;height:44px}}
+@media(min-height:500px) and (max-width:900px){.still .home{grid-template-rows:auto minmax(0,1fr);margin:0 auto}.still .home .empty{padding:18px 12px}.still .list~.foot{display:none}}
+@media(min-height:500px) and (max-width:900px) and (max-height:940px),(min-height:500px) and (max-width:640px){.still .home{grid-template-rows:minmax(0,1fr)}.still .home .panel+.panel{display:none}}
+@media(min-height:500px) and (max-width:640px){
+ .still .home{padding:0;background:var(--paper)}.still .home .panel{height:100%;padding:calc(18px + env(safe-area-inset-top)) 20px 6px}
+ .still .brand{margin-bottom:14px}.still .hero i{margin-top:20px}
+ .still .home .types{flex:1;min-height:0;display:flex;flex-direction:column;margin-top:22px}.still .types h2{margin-bottom:4px}
+ .still .types button{flex:1 1 0;min-height:0;max-height:104px;padding:4px 4px 4px 0}}
+@media(min-height:500px) and (max-height:700px) and (max-width:640px){
+ .still .home .panel{padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:2px}.still .brand{margin-bottom:8px}.still .hero{padding:18px 18px 16px}.still .hero b{font-size:27px}.still .hero .note{margin-top:6px}.still .hero img{top:12px;width:36%}.still .hero i{margin-top:14px;min-height:54px}
+ .still .home .types{margin-top:14px}.still .types h2{font-size:20px;margin-bottom:0}.still .tile:not(.gray){width:50px;height:50px;border-radius:15px}}
+@media(min-height:500px) and (max-height:600px) and (max-width:640px){
+ .still .home .panel{padding-top:calc(4px + env(safe-area-inset-top))}.still .brand{margin-bottom:4px}.still .brand h1{font-size:26px}.still .hero{padding:14px 16px}.still .hero b{font-size:24px}.still .hero .note{margin-top:4px;font-size:13px}.still .hero img{width:31%;top:8px}.still .hero i{margin-top:8px;min-height:48px}
+ .still .home .types{margin-top:8px}.still .types h2{font-size:18px}.still .tile:not(.gray){width:44px;height:44px}.still .types .note{font-size:15px;margin-top:0}}
 </style>
 <link rel="manifest" href="app.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="서명부"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <meta name="theme-color" content="#ffffff">
@@ -221,7 +246,7 @@ const signed=p=>p.ink&&p.ink.length;
 let urls=[],back=null,skipPop=false;
 /* onBack: 태블릿의 뒤로 버튼과 화면의 뒤로 버튼이 같은 동작을 하게 함 */
 function show(html,onBack){
- stopPages();$('#toast').hidden=true;urls.forEach(URL.revokeObjectURL);urls=[];app.innerHTML=html;scrollTo(0,0);back=onBack||null;
+ stopPages();$('#toast').hidden=true;urls.forEach(URL.revokeObjectURL);urls=[];app.innerHTML=html;document.documentElement.classList.toggle('still',!!$('.home'));scrollTo(0,0);back=onBack||null;
  if(back&&!history.state?.in)history.pushState({in:1},'');
  else if(!back&&history.state?.in){skipPop=true;history.back()}
  const b=$('#back');if(b)b.onclick=()=>back();keepAwake(!!$('.people,.sheetpage'));
@@ -291,7 +316,7 @@ function home(){
  <div class="brand">${LOGO}<h1>서명부</h1><button id="recent" class="icbtn" aria-label="지난 문서">${icon('history')}</button></div>
  <button id="pick" class="hero"><b>내 문서에<br>서명하기</b><span class="note">한글 문서는 PDF로 저장해 주세요.</span><img src="pen.webp" alt=""><i>${icon('up')}PDF 불러오기</i></button><input id="file" type="file" accept="application/pdf,.pdf" hidden>
  <div class="types"><h2>양식으로 시작하기</h2>${Object.entries(TYPES).map(([k,t])=>`<button data-new="${k}">${tile(k)}<span class="tx"><b>${t.name}</b><span class="note">${t.desc}</span></span>${icon('next','chev')}</button>`).join('')}</div></section>
- <section class="panel"><div class="h"><h2>최근 문서</h2>${docs.length?`<button id="all">전체 보기${icon('next','chev')}</button>`:''}</div>${docs.length?docs.slice(0,4).map(docRow).join(''):'<p class="empty">만든 문서가 여기에 모여요.</p>'}
+ <section class="panel"><div class="h"><h2>최근 문서</h2>${docs.length?`<button id="all">전체 보기${icon('next','chev')}</button>`:''}</div>${docs.length?`<div class="list">${docs.slice(0,8).map(docRow).join('')}</div>`:'<p class="empty">만든 문서가 여기에 모여요.</p>'}
  <p class="note foot">명단과 서명은 이 기기에만 저장돼요. 서명이 끝나면 바로 PDF로 저장하세요.</p></section></main>`);
  const H=$('#pick');H.onclick=()=>$('#file').click();
  $('#file').onchange=e=>{const x=e.target.files[0];e.target.value='';if(x)importPdf(x)};
@@ -378,7 +403,7 @@ async function restore(file){
 
 async function removeDoc(d){
  if(!await ask('서명부를 삭제할까요?',`'${d.title}'\nPDF로 저장하지 않은 서명은 되살릴 수 없습니다.`,'삭제',true))return;
- docs=docs.filter(x=>x!==d);save();if(d.type==='pdf')files.del(d.id);home();toast('서명부를 삭제했습니다');
+ docs=docs.filter(x=>x!==d);save();if(d.type==='pdf')files.del(d.id);$('.home')?home():library();toast('서명부를 삭제했습니다');
 }
 /* 저장한 다음 할 일 안내 */
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);

@@ -128,10 +128,6 @@ textarea{resize:vertical;min-height:104px;line-height:1.5}
 .bartop{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;justify-content:space-between;max-width:900px;margin:0 auto 12px}
 #tools{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:3;display:flex;gap:2px;width:max-content;max-width:calc(100vw - 16px);padding:6px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-radius:20px;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 10px 34px rgba(0,0,0,.18)}
 #tools button{white-space:nowrap}#tools button:not(.pri){background:transparent;font-weight:400}
-.check{display:flex;align-items:center;gap:12px;min-height:48px;font-weight:400;font-size:16px;cursor:pointer}
-.check input{appearance:none;-webkit-appearance:none;position:relative;width:52px;height:32px;margin:0;padding:0;border-radius:16px;background:#c9c9ce;cursor:pointer;transition:background .2s}
-.check input::after{content:"";position:absolute;left:2px;top:2px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.2);transition:transform .2s}
-.check input:checked{background:var(--key)}.check input:checked::after{transform:translateX(20px)}
 #after{max-width:900px;margin:0 auto 20px}#after div{flex:1 1 260px}
 /* 알림과 확인 창 */
 #toast{position:fixed;left:50%;bottom:calc(98px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;display:flex;align-items:center;gap:14px;width:max-content;max-width:92vw;background:rgba(29,29,31,.92);color:#fff;padding:12px 22px;border-radius:14px;font-size:16px;pointer-events:none}
@@ -171,7 +167,6 @@ const $=s=>document.querySelector(s), app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const FONT='"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif';
 const today=()=>{const d=new Date();return `${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.`};
-const stamp=()=>new Date().toLocaleString('ko-KR',{dateStyle:'medium',timeStyle:'short'});
 
 /* ---------- 서식 정의: [키, 이름, 예시, 여러 줄, 기본값] ---------- */
 const TYPES={
@@ -438,8 +433,6 @@ function drawInk(c,ss,x,y,w,h,lw){
  const b=bounds(ss),pad=lw*2,k=Math.min((w-2*pad)/b.W,(h-2*pad)/b.H);
  const ox=x+w/2-b.cx*k,oy=y+h/2-b.cy*k;for(const s of ss)trace(c,s,ox,oy,k,lw);
 }
-const two=n=>String(n).padStart(2,'0');
-const at=t=>{const d=new Date(t);return `${d.getMonth()+1}. ${d.getDate()}. ${two(d.getHours())}:${two(d.getMinutes())}`};
 const pt=e=>{const r=ink.getBoundingClientRect();return[Math.round((e.clientX-r.left)*10)/10,Math.round((e.clientY-r.top)*10)/10]};
 ink.addEventListener('pointerdown',e=>{
  if(e.button>0)return;e.preventDefault();
@@ -487,9 +480,9 @@ function infoTable(c,rows,y,minH,size){
 function para(c,t,y,size,center){c.font=`400 ${size}px ${FONT}`;const ls=wrap(c,t,PW-2*M-20),lh=size*1.6;c.fillStyle='#111';c.textBaseline='middle';
  for(const l of ls){c.textAlign=center?'center':'left';c.fillText(l,center?PW/2:M+10,y+lh/2);y+=lh}return y}
 function newPage(doc){const e=document.createElement('canvas');e.width=PW;e.height=PH;const c=e.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,PW,PH);c.fillStyle='#111';fit(c,doc.title,M,185,PW-2*M,58,700);return[e,c]}
-function finish(doc,cs){const made=stamp();return cs.map(([e,c],i)=>{
+function finish(doc,cs){return cs.map(([e,c],i)=>{
  c.fillStyle='#111';if(doc.school)fit(c,doc.school,M,PH-190,PW-2*M,42,700);
- c.fillStyle='#555';fit(c,`이 문서는 전자기기 화면에 직접 서명하여 전자파일로 생성하였습니다. (생성: ${made})`,M,PH-105,PW-2*M,24);
+ c.fillStyle='#555';fit(c,`이 문서는 전자기기 화면에 직접 서명하여 전자파일로 생성하였습니다.`,M,PH-105,PW-2*M,24);
  if(cs.length>1)fit(c,`${i+1} / ${cs.length}`,M,PH-65,PW-2*M,24);
  return e.toDataURL('image/jpeg',.92)})}
 
@@ -503,7 +496,7 @@ function render(doc){
   fit(c,doc.f.date||'',M,y+25,PW-2*M,36);y+=110;
   const w=[290,250,330,524],h=150;let x;
   for(const p of doc.people){x=M;[p.role,p.pos,p.name].forEach((t,i)=>{box(c,x,y,w[i],h,i?null:'#f2f2f5');fit(c,t||'',x+10,y+h/2,w[i]-20,36,i===1?400:700);x+=w[i]});
-   box(c,x,y,w[3],h);if(signed(p)){drawInk(c,p.ink,x+10,y+6,w[3]-20,h-(p.at?44:12),5);if(p.at){c.fillStyle='#444';fit(c,`${new Date(p.at).getFullYear()}. ${at(p.at)} 서명`,x,y+h-20,w[3],23)}}else{c.fillStyle='#888';fit(c,'(서명)',x,y+h/2,w[3],30)}y+=h}
+   box(c,x,y,w[3],h);if(signed(p))drawInk(c,p.ink,x+10,y+6,w[3]-20,h-12,5);else{c.fillStyle='#888';fit(c,'(서명)',x,y+h/2,w[3],30)}y+=h}
   return finish(doc,[pg]);
  }
  const out=[],total=doc.people.length,done=doc.people.filter(signed).length,wide=total>20;let n=0;
@@ -512,14 +505,13 @@ function render(doc){
   if(n===0){y=infoTable(c,rows,y,64,28)+24;if(doc.f.statement)y=para(c,doc.f.statement,y,30)+20}
   fit(c,`대상 ${total}명 · 서명 ${done}명`,M,y+18,PW-2*M,26,400,'left');y+=46;
   const room=PH-250-y,cols=wide?2:1,hh=58,per=Math.max(1,Math.min(20,Math.floor((room-hh)/68))),rh=Math.min(84,(room-hh)/per);
-  const gap=wide?24:0,tw=(PW-2*M-gap*(cols-1))/cols,w=wide?[56,130,156,tw-482,140]:[100,270,290,tw-880,220];
+  const gap=wide?24:0,tw=(PW-2*M-gap*(cols-1))/cols,w=wide?[70,160,190,tw-420]:[110,320,340,tw-770];
   for(let k=0;k<cols&&n<total;k++){
    const x0=M+k*(tw+gap);let x=x0;
-   ['연번','직위','성명','서명','서명 시각'].forEach((t,i)=>{box(c,x,y,w[i],hh,'#f2f2f5');fit(c,t,x+4,y+hh/2,w[i]-8,26,700);x+=w[i]});
+   ['연번','직위','성명','서명'].forEach((t,i)=>{box(c,x,y,w[i],hh,'#f2f2f5');fit(c,t,x+4,y+hh/2,w[i]-8,26,700);x+=w[i]});
    for(let r=0;r<per&&n<total;r++,n++){const p=doc.people[n],yy=y+hh+r*rh;x=x0;
     [n+1,p.pos,p.name].forEach((t,i)=>{box(c,x,yy,w[i],rh);fit(c,String(t||''),x+6,yy+rh/2,w[i]-12,i===2?32:27);x+=w[i]});
-    box(c,x,yy,w[3],rh);if(signed(p))drawInk(c,p.ink,x+6,yy+3,w[3]-12,rh-6,3.5);else if(p.note)fit(c,p.note,x,yy+rh/2,w[3],27);
-    x+=w[3];box(c,x,yy,w[4],rh);if(signed(p)&&p.at)fit(c,at(p.at),x+4,yy+rh/2,w[4]-8,25)}
+    box(c,x,yy,w[3],rh);if(signed(p))drawInk(c,p.ink,x+6,yy+3,w[3]-12,rh-6,3.5);else if(p.note)fit(c,p.note,x,yy+rh/2,w[3],27);}
   }
   out.push(pg);
  }
@@ -547,7 +539,7 @@ async function importPdf(file){
   const d=await openPdf(b);await d.destroy();
   /* 서명을 다 받은 뒤 저장이 막히지 않도록 미리 확인 */
   await (await loadLib()).PDFDocument.load(b,{updateMetadata:false});
-  const doc={type:'pdf',id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),title:file.name.replace(/\.pdf$/i,''),marks:[],h:18,time:true};
+  const doc={type:'pdf',id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),title:file.name.replace(/\.pdf$/i,''),marks:[],h:22};
   await files.put(doc.id,b).catch(()=>tell('PDF를 태블릿에 보관하지 못했습니다','화면을 닫기 전에 서명한 PDF를 저장하세요.'));
   docs.unshift(doc);save();$('#toast').hidden=true;pdfSheet(doc);
  }catch(e){console.warn(e);$('#toast').hidden=true;
@@ -558,13 +550,11 @@ async function importPdf(file){
 /* 서명 위치와 크기 단위는 PDF 포인트(pt), 원점은 보이는 쪽의 왼쪽 위 */
 function geo(m){const b=bounds(m.ink),k=Math.min(m.h*3.2/b.W,m.h/b.H),w=b.W*k,h=b.H*k;return{k,w,h,ox:m.x-b.cx*k,oy:m.y-b.cy*k,lw:Math.max(.6,m.h*.036)}}
 function keepIn(m,W,H){const g=geo(m);m.x=Math.min(Math.max(m.x,g.w/2),W-g.w/2);m.y=Math.min(Math.max(m.y,g.h/2),H-g.h/2)}
-const mstamp=m=>{const d=new Date(m.at);return `${d.getFullYear()}-${two(d.getMonth()+1)}-${two(d.getDate())} ${two(d.getHours())}:${two(d.getMinutes())}`};
-const TS=5.5;
-function markSvg(m,time){
+function markSvg(m){
  const g=geo(m),x0=m.x-g.w/2,y0=m.y-g.h/2,f=n=>n.toFixed(2);let d='';
  for(const s of m.ink){const X=i=>f(g.ox+s[i][0]*g.k),Y=i=>f(g.oy+s[i][1]*g.k),n=s.length;d+=`M${X(0)} ${Y(0)}`;
   for(let i=1;i<n-1;i++)d+=`Q${X(i)} ${Y(i)} ${f(g.ox+(s[i][0]+s[i+1][0])/2*g.k)} ${f(g.oy+(s[i][1]+s[i+1][1])/2*g.k)}`;d+=`L${X(n-1)} ${Y(n-1)}`}
- return `<svg viewBox="${f(x0)} ${f(y0)} ${f(g.w)} ${f(g.h)}"><path d="${d}" fill="none" stroke="#0b1733" stroke-width="${f(g.lw)}" stroke-linecap="round" stroke-linejoin="round"/>${time?`<text x="${f(m.x)}" y="${f(y0+g.h+TS+1)}" font-size="${TS}" font-family="Helvetica,Arial,sans-serif" fill="#444" text-anchor="middle">${mstamp(m)}</text>`:''}</svg>`;
+ return `<svg viewBox="${f(x0)} ${f(y0)} ${f(g.w)} ${f(g.h)}"><path d="${d}" fill="none" stroke="#0b1733" stroke-width="${f(g.lw)}" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 }
 let view=null;
 function stopPages(){if(!view)return;view.io.disconnect();view.pdf.destroy();view=null}
@@ -574,7 +564,7 @@ async function pdfSheet(doc){
  let pdf;try{pdf=await openPdf(bytes)}catch(e){tell('PDF를 열지 못했습니다','인터넷 연결을 확인하고 다시 해 주세요.');return}
  const pages=[];for(let i=1;i<=pdf.numPages;i++){const page=await pdf.getPage(i);pages.push({page,vp:page.getViewport({scale:1})})}
  show(`<header>${BACK}<h1>${esc(doc.title)}<span class="note" id="cnt"></span></h1><div class="acts"><button id="share" hidden>공유</button><button id="dl" class="pri">저장</button></div></header>
- <main style="padding-bottom:140px"><div id="after" hidden></div><div class="bartop"><p class="note">서명을 누르면 옮기거나 크기를 바꿀 수 있습니다.</p><label class="check"><input type="checkbox" id="time" ${doc.time?'checked':''}>서명 시각 넣기</label></div>
+ <main style="padding-bottom:140px"><div id="after" hidden></div><div class="bartop"><p class="note">서명을 누르면 옮기거나 크기를 바꿀 수 있습니다.</p></div>
  ${pages.map((p,i)=>`<div class="sheetpage" data-i="${i}" style="aspect-ratio:${p.vp.width}/${p.vp.height}"><canvas></canvas><div class="marks"></div></div>`).join('')}</main>
  <div id="tools" hidden><button data-t="small">작게</button><button data-t="big">크게</button><button data-t="redo">다시 쓰기</button><button data-t="del" class="del">지우기</button><button data-t="ok" class="pri">확인</button></div>`,home);
  const els=[...app.querySelectorAll('.sheetpage')];let sel=null,drag=null,moved=false;
@@ -585,7 +575,7 @@ async function pdfSheet(doc){
   P.task=P.page.render({canvasContext:c.getContext('2d'),viewport:v});P.task.promise.catch(()=>{})}),{rootMargin:'600px'});
  view={io,pdf};els.forEach(e=>io.observe(e));
  const draw=()=>{els.forEach((el,i)=>{const{width:W,height:H}=pages[i].vp;el.querySelector('.marks').innerHTML=doc.marks.map((m,n)=>{if(m.p!==i)return'';const g=geo(m);
-   return `<div class="mark${m===sel?' sel':''}" data-m="${n}" style="left:${(m.x-g.w/2)/W*100}%;top:${(m.y-g.h/2)/H*100}%;width:${g.w/W*100}%;height:${g.h/H*100}%">${markSvg(m,doc.time)}</div>`}).join('')});
+   return `<div class="mark${m===sel?' sel':''}" data-m="${n}" style="left:${(m.x-g.w/2)/W*100}%;top:${(m.y-g.h/2)/H*100}%;width:${g.w/W*100}%;height:${g.h/H*100}%">${markSvg(m)}</div>`}).join('')});
   $('#tools').hidden=!sel;$('#cnt').textContent=doc.marks.length?`서명 ${doc.marks.length}개`:'서명할 자리를 누르세요'};
  const pos=(e,el)=>{const r=el.getBoundingClientRect(),v=pages[+el.dataset.i].vp;return[(e.clientX-r.left-el.clientLeft)/el.clientWidth*v.width,(e.clientY-r.top-el.clientTop)/el.clientHeight*v.height]};
  els.forEach(el=>{
@@ -601,7 +591,7 @@ async function pdfSheet(doc){
    if(k){sel=doc.marks[+k.dataset.m];draw();return}
    if(sel){sel=null;draw();return}
    const[x,y]=pos(e,el);
-   openPad({name:'서명',text:doc.title,done(ink){const m={p:i,x,y:doc.time?y-(TS+1)/2:y,h:doc.h,ink,at:Date.now()};keepIn(m,v.width,v.height);doc.marks.push(m);save();draw()}});
+   openPad({name:'서명',text:doc.title,done(ink){const m={p:i,x,y,h:doc.h,ink,at:Date.now()};keepIn(m,v.width,v.height);doc.marks.push(m);save();draw()}});
   }});
  app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const t=b.dataset.t,m=sel,v=pages[m.p].vp;
   if(t==='ok')sel=null;
@@ -610,7 +600,6 @@ async function pdfSheet(doc){
   /* 바꾼 크기는 다음 서명에도 적용 */
   else{doc.h=m.h=Math.min(150,Math.max(8,m.h*(t==='big'?1.15:1/1.15)));keepIn(m,v.width,v.height)}
   save();draw()});
- $('#time').onchange=e=>{doc.time=e.target.checked;save();draw()};
  const name=doc.title.slice(0,80)+'_서명.pdf';
  const build=async()=>new Blob([await stampPdf(bytes,doc,pages.map(p=>p.vp.transform))],{type:'application/pdf'});
  const guard=fn=>async()=>{if(!doc.marks.length){toast('아직 서명이 없습니다');return}try{await fn()}catch(e){if(e.name!=='AbortError'){console.warn(e);tell('PDF를 만들지 못했습니다','다시 한번 눌러 주세요.')}}};
@@ -621,18 +610,15 @@ async function pdfSheet(doc){
 }
 async function stampPdf(bytes,doc,trs){
  const L=await loadLib(),out=await L.PDFDocument.load(bytes,{updateMetadata:false}),ps=out.getPages();
- const font=doc.time?await out.embedFont(L.StandardFonts.Helvetica):null;
  trs.forEach((t,i)=>{const ms=doc.marks.filter(m=>m.p===i);if(!ms.length)return;
   /* 화면 좌표를 PDF 좌표로 되돌리는 행렬. 회전되거나 잘린 쪽도 같은 자리에 찍힘 */
   const[a,b,c,d,e,f]=t,q=a*d-b*c,inv=[d/q,-b/q,-c/q,a/q,(c*f-d*e)/q,(b*e-a*f)/q];
   const pg=ps[i],o=[L.pushGraphicsState(),L.concatTransformationMatrix(...inv),L.setStrokingRgbColor(.043,.09,.2),L.setFillingRgbColor(.27,.27,.27),L.setLineCap(1),L.setLineJoin(1)];
-  const key=font?pg.node.newFontDictionary('SignTime',font.ref):null;
   for(const m of ms){const g=geo(m),P=v=>[g.ox+v[0]*g.k,g.oy+v[1]*g.k];o.push(L.setLineWidth(g.lw));
    for(const s of m.ink){let z=P(s[0]);o.push(L.moveTo(...z));
     for(let j=1;j<s.length-1;j++){const u=P(s[j]),n=P(s[j+1]),w=[(u[0]+n[0])/2,(u[1]+n[1])/2];
      o.push(L.appendBezierCurve(z[0]+(u[0]-z[0])*2/3,z[1]+(u[1]-z[1])*2/3,w[0]+(u[0]-w[0])*2/3,w[1]+(u[1]-w[1])*2/3,w[0],w[1]));z=w}
-    o.push(L.lineTo(...P(s[s.length-1])),L.stroke())}
-   if(font){const x=mstamp(m);o.push(L.beginText(),L.setFontAndSize(key,TS),L.setTextMatrix(1,0,0,-1,m.x-font.widthOfTextAtSize(x,TS)/2,m.y+g.h/2+TS+1),L.showText(font.encodeText(x)),L.endText())}}
+    o.push(L.lineTo(...P(s[s.length-1])),L.stroke())}}
   o.push(L.popGraphicsState());pg.pushOperators(...o)});
  return out.save({useObjectStreams:false});
 }

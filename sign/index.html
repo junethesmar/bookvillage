@@ -177,6 +177,16 @@ body,#pad{-webkit-user-select:none;user-select:none}input,textarea{-webkit-user-
 @media(min-height:500px) and (max-height:600px) and (max-width:640px){
  .still .home .panel{padding-top:calc(4px + env(safe-area-inset-top))}.still .brand{margin-bottom:4px}.still .brand h1{font-size:26px}.still .hero{padding:14px 16px}.still .hero b{font-size:24px}.still .hero .note{margin-top:4px;font-size:13px}.still .hero img{width:31%;top:8px}.still .hero i{margin-top:8px;min-height:48px}
  .still .home .types{margin-top:8px}.still .types h2{font-size:18px}.still .tile:not(.gray){width:44px;height:44px}.still .types .note{font-size:15px;margin-top:0}}
+/* QR로 받기 */
+.qr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:32px;align-items:center;max-width:1060px;padding-top:24px;padding-bottom:24px}
+.qrbox{display:grid;place-items:center;width:100%;max-width:min(620px,calc(100vh - 130px));max-width:min(620px,calc(100dvh - 130px));aspect-ratio:1;margin:0 auto;padding:4%;background:#fff;border-radius:28px}.qrbox svg{display:block;width:100%;height:100%}
+.qrside .big{font-size:56px;font-weight:700;letter-spacing:-.04em;line-height:1.1}.qrside .big small{font-size:24px;font-weight:600;color:var(--sub);letter-spacing:-.02em}
+.qrside h2{margin-top:26px}.qrside .last{min-height:1.5em;margin-top:6px;color:var(--key);font-weight:600}.qrside button{margin-top:22px}
+.qrbar{display:flex;align-items:center;gap:14px;width:100%;margin-bottom:20px;padding:14px 18px;border-radius:18px;background:var(--soft);text-align:left;font-weight:400}.qrbar svg{width:30px;height:30px;color:var(--key)}.qrbar b{display:block;line-height:1.35}
+.in .panel+.panel{margin-top:16px}.names{display:grid;gap:8px;margin-top:4px}.names button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:58px;text-align:left}.names small{color:var(--sub);font-size:15px;font-weight:400}
+.sent{padding:56px 20px;text-align:center}.sent svg{width:76px;height:76px;color:var(--key)}.sent h1{margin:18px 0 8px;font-size:28px;letter-spacing:-.03em}.sent button{margin-top:26px}
+.root.one.in .panel{min-height:0}.root.one.in .sent{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:min(560px,calc(100vh - 120px))}.in .brand{margin-bottom:8px}.in .brand h1{font-size:27px}
+@media(max-width:760px){.qr{grid-template-columns:minmax(0,1fr);gap:18px;padding:16px}.qrbox{max-width:min(100%,52vh)}.qrside{text-align:center}.qrside .big{font-size:42px}.qrside h2{margin-top:8px}.qrside button{margin-top:14px}}
 </style>
 <link rel="manifest" href="app.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="서명부"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <meta name="theme-color" content="#ffffff">
@@ -245,8 +255,9 @@ const signed=p=>p.ink&&p.ink.length;
 /* ---------- 화면 ---------- */
 let urls=[],back=null,skipPop=false;
 /* onBack: 태블릿의 뒤로 버튼과 화면의 뒤로 버튼이 같은 동작을 하게 함 */
+let watching=null;
 function show(html,onBack){
- stopPages();$('#toast').hidden=true;urls.forEach(URL.revokeObjectURL);urls=[];app.innerHTML=html;document.documentElement.classList.toggle('still',!!$('.home'));scrollTo(0,0);back=onBack||null;
+ watching=null; stopPages();$('#toast').hidden=true;urls.forEach(URL.revokeObjectURL);urls=[];app.innerHTML=html;document.documentElement.classList.toggle('still',!!$('.home'));scrollTo(0,0);back=onBack||null;
  if(back&&!history.state?.in)history.pushState({in:1},'');
  else if(!back&&history.state?.in){skipPop=true;history.back()}
  const b=$('#back');if(b)b.onclick=()=>back();keepAwake(!!$('.people,.sheetpage'));
@@ -283,7 +294,8 @@ cal:'<path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="1
 go:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
 home:'<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
 people:'<path d="M16 2v2"/><path d="M7 21v-2a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2"/><path d="M8 2v2"/><circle cx="12" cy="10" r="3"/><rect x="3" y="3" width="18" height="18" rx="2"/>',
-search:'<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>'};
+search:'<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>',
+ qr:'<rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/>',done:'<circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/>'};
 const icon=(k,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
 const tile=(k,c='')=>`<span class="tile ${c}">${icon(k)}</span>`;
 const LOGO='<svg class="logo" viewBox="50 55 645 370" fill="none" stroke="currentColor" stroke-width="29" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M284 281C225 338 158 398 108 398C64 398 72 325 104 260C148 172 240 82 313 82C372 82 361 152 330 206C310 241 284 281 284 281M306 270C284 297 276 342 309 342C349 342 398 262 436 254C446 276 406 324 440 324C466 324 488 294 511 296C526 326 598 321 669 279"/></svg>';
@@ -317,7 +329,7 @@ function home(){
  <button id="pick" class="hero"><b>내 문서에<br>서명하기</b><span class="note">한글 문서는 PDF로 저장해 주세요.</span><img src="pen.webp" alt=""><i>${icon('up')}PDF 불러오기</i></button><input id="file" type="file" accept="application/pdf,.pdf" hidden>
  <div class="types"><h2>양식으로 시작하기</h2>${Object.entries(TYPES).map(([k,t])=>`<button data-new="${k}">${tile(k)}<span class="tx"><b>${t.name}</b><span class="note">${t.desc}</span></span>${icon('next','chev')}</button>`).join('')}</div></section>
  <section class="panel"><div class="h"><h2>최근 문서</h2>${docs.length?`<button id="all">전체 보기${icon('next','chev')}</button>`:''}</div>${docs.length?`<div class="list">${docs.slice(0,8).map(docRow).join('')}</div>`:'<p class="empty">만든 문서가 여기에 모여요.</p>'}
- <p class="note foot">명단과 서명은 이 기기에만 저장돼요. 서명이 끝나면 바로 PDF로 저장하세요.</p></section></main>`);
+ <p class="note foot">명단과 서명은 이 기기에 저장돼요. 서명이 끝나면 바로 PDF로 저장하세요.</p></section></main>`);
  const H=$('#pick');H.onclick=()=>$('#file').click();
  $('#file').onchange=e=>{const x=e.target.files[0];e.target.value='';if(x)importPdf(x)};
  H.ondragover=e=>{e.preventDefault();H.classList.add('over')};H.ondragleave=()=>H.classList.remove('over');
@@ -352,11 +364,11 @@ function about(){
  <section class="panel"><h2>기록물 담당자에게 물어보기</h2><p>출력본을 보관하지 않아도 되는지는 학교나 교육청 기준에 따라 다를 수 있어요. 처음 쓰기 전에 확인하고 답변을 남겨 두세요.</p><p class="quote">${QUESTION}</p><button id="copy" class="full">질문 복사</button></section>
  <section class="panel"><h2>백업</h2><p>문서, 서명, 명단을 파일 하나로 저장해요. 기기를 바꾸거나 자료가 지워졌을 때 다시 불러올 수 있어요.</p><p class="note">이름과 서명이 그대로 들어 있으니 다른 사람이 볼 수 없는 곳에 보관하세요.</p><div class="pair"><button id="bout" class="pri">백업 저장</button><button id="bin">백업 불러오기</button></div><input id="bfile" type="file" accept="application/json,.json" hidden></section>
  ${IOS&&!navigator.standalone?`<section class="panel"><h2>홈 화면에 추가하세요</h2><p>Safari는 7일 넘게 쓰지 않은 사이트의 자료를 지울 수 있어요. 공유 버튼에서 <b>홈 화면에 추가</b>를 누르고 그 아이콘으로 쓰면 더 안전해요.</p><p class="note">홈 화면 앱에는 지금 자료가 옮겨지지 않아요. 먼저 백업을 저장한 뒤 앱에서 불러오세요.</p></section>`:''}
- <section class="panel"><h2>개인정보</h2><p>명단, 서명, 불러온 PDF는 이 기기에만 저장되고 인터넷으로 보내지 않아요. 브라우저 기록을 지우면 함께 사라져요.</p><button id="wipe" class="del full" style="margin-top:16px">이 기기의 자료 모두 지우기</button></section></main>`);
+ <section class="panel"><h2>개인정보</h2><p>명단, 서명, 불러온 PDF는 이 기기에만 저장되고 인터넷으로 보내지 않아요.${QR_API?' 단, <b>QR로 받기</b>를 쓸 때는 이름과 서명을 암호로 잠가 서버를 거쳐 받아요. 서버는 내용을 읽을 수 없고, 마감하거나 12시간이 지나면 지워요.':''} 브라우저 기록을 지우면 함께 사라져요.</p><button id="wipe" class="del full" style="margin-top:16px">이 기기의 자료 모두 지우기</button></section></main>`);
  $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(QUESTION);toast('질문을 복사했습니다')}catch(e){tell('복사하지 못했습니다','문장을 길게 눌러 직접 복사해 주세요.')}};
  $('#bout').onclick=backup;$('#bin').onclick=()=>$('#bfile').click();$('#bfile').onchange=e=>{const x=e.target.files[0];e.target.value='';if(x)restore(x)};
  $('#wipe').onclick=async()=>{if(!await ask('자료를 모두 지울까요?',`문서 ${docs.length}개와 명단, 학교 이름이 지워집니다. PDF로 저장하지 않은 서명은 되살릴 수 없습니다.`,'모두 지우기',true))return;
-  docs.forEach(d=>d.type==='pdf'&&files.del(d.id));docs=[];try{[KEY,RKEY,SKEY].forEach(k=>localStorage.removeItem(k))}catch(e){}home();toast('자료를 모두 지웠습니다')};
+  docs.forEach(d=>{if(d.type==='pdf')files.del(d.id);if(d.qr)qrDrop(d)});docs=[];try{[KEY,RKEY,SKEY].forEach(k=>localStorage.removeItem(k))}catch(e){}home();toast('자료를 모두 지웠습니다')};
 }
 /* ---------- 백업 ---------- */
 const b64=b=>{let t='';for(let i=0;i<b.length;i+=32768)t+=String.fromCharCode(...b.subarray(i,i+32768));return btoa(t)};
@@ -366,14 +378,14 @@ async function backup(){
  try{
   const pdf={};let lost=0;for(const d of docs)if(d.type==='pdf'){const b=await files.get(d.id);b?pdf[d.id]=b64(b):lost++}
   const t=new Date(),day=[t.getFullYear(),t.getMonth()+1,t.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
-  const ok=await saveFile(new Blob([JSON.stringify({app:'tablet-sign',v:1,docs,pdf,roster:get(RKEY),school:get(SKEY)})],{type:'application/json'}),`서명부_백업_${day}.json`);
+  const ok=await saveFile(new Blob([JSON.stringify({app:'tablet-sign',v:1,docs:docs.map(({qr,...d})=>d),pdf,roster:get(RKEY),school:get(SKEY)})],{type:'application/json'}),`서명부_백업_${day}.json`);
   if(ok)lost?tell('일부만 백업했습니다',`원본 PDF를 찾지 못한 문서 ${lost}개는 불러올 수 없습니다.`):toast(`문서 ${docs.length}개를 백업했습니다`);
  }catch(e){console.warn(e);tell('백업하지 못했습니다','다시 한번 눌러 주세요.')}
 }
 /* 백업 파일은 밖에서 온 자료이므로 아는 항목만, 맞는 형식만 골라 받음 */
+const cleanInk=k=>{const num=v=>Number.isFinite(v)?v:null;if(!Array.isArray(k))return null;const o=k.map(q=>Array.isArray(q)?q.filter(p=>Array.isArray(p)&&num(p[0])!==null&&num(p[1])!==null).map(p=>num(p[2])===null?[p[0],p[1]]:[p[0],p[1],Math.min(3,Math.max(.1,p[2]))]):[]).filter(q=>q.length);return o.length?o:null};
 function cleanDoc(d){
- const str=v=>typeof v==='string'?v.slice(0,5000):'',num=v=>Number.isFinite(v)?v:null;
- const ink=k=>{if(!Array.isArray(k))return null;const o=k.map(q=>Array.isArray(q)?q.filter(p=>Array.isArray(p)&&num(p[0])!==null&&num(p[1])!==null).map(p=>num(p[2])===null?[p[0],p[1]]:[p[0],p[1],Math.min(3,Math.max(.1,p[2]))]):[]).filter(q=>q.length);return o.length?o:null};
+ const str=v=>typeof v==='string'?v.slice(0,5000):'',num=v=>Number.isFinite(v)?v:null,ink=cleanInk;
  if(!d||typeof d!=='object')return null;const base={type:d.type,id:/^[\w-]{1,80}$/.test(d.id)?d.id:newId(),title:str(d.title)||'제목 없음'};
  if(d.type==='pdf')return{...base,h:num(d.h)||22,z:num(d.z)||1,marks:(Array.isArray(d.marks)?d.marks:[]).map(m=>{const k=ink(m?.ink);if(!k||![m.p,m.x,m.y,m.h].every(v=>num(v)!==null))return null;const o={p:m.p,x:m.x,y:m.y,h:m.h,ink:k};if(num(m.w))o.w=m.w;if(num(m.at))o.at=m.at;return o}).filter(Boolean)};
  if(!Object.hasOwn(TYPES,d.type)||!Array.isArray(d.people))return null;
@@ -403,7 +415,7 @@ async function restore(file){
 
 async function removeDoc(d){
  if(!await ask('서명부를 삭제할까요?',`'${d.title}'\nPDF로 저장하지 않은 서명은 되살릴 수 없습니다.`,'삭제',true))return;
- docs=docs.filter(x=>x!==d);save();if(d.type==='pdf')files.del(d.id);$('.home')?home():library();toast('서명부를 삭제했습니다');
+ if(d.qr)qrDrop(d);docs=docs.filter(x=>x!==d);save();if(d.type==='pdf')files.del(d.id);$('.home')?home():library();toast('서명부를 삭제했습니다');
 }
 /* 저장한 다음 할 일 안내 */
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -416,6 +428,7 @@ async function saveFile(blob,name){
 function afterSave(d){const a=$('#after');if(!a)return;a.hidden=false;a.className='all';a.innerHTML='<div><b>PDF를 저장했습니다</b><span class="note">파일이 열리는지 확인한 뒤 K-에듀파인에 첨부하세요. 함께 쓰는 태블릿이면 서명부를 삭제하세요.</span></div><button class="del">이 서명부 삭제</button>';a.querySelector('button').onclick=()=>removeDoc(d);scrollTo({top:0})}
 
 function edit(type,doc){
+ if(doc?.qr){tell('QR로 서명을 받는 중입니다','받는 중에는 내용과 명단을 바꿀 수 없습니다. 마감한 뒤 고쳐 주세요.');return}
  const T=TYPES[type], v=k=>doc?doc.f[k]:null;
  const roster=doc?doc.people.map(p=>[p.pos,p.name].filter(Boolean).join('\t')).join('\n'):get(RKEY);
  let dirty=false,timer;
@@ -455,8 +468,8 @@ function edit(type,doc){
 let onlyLeft=false;
 function sheet(doc){
  const n=doc.people.length,l=left(doc),many=n>8;if(!l||!many)onlyLeft=false;
- show(`<header>${BACK}<h1>${esc(doc.title)}<span class="note">${l?`${n}명 중 ${l}명 남음`:`${n}명 모두 확인`}</span></h1><div class="acts"><button id="edit">편집</button>${l?'<button id="pdf">PDF</button>':''}</div></header>
- <main>${l?`<div class="guide"><p>본인 이름을 눌러 서명하세요</p>${many?`<div class="seg"><button data-s="" aria-pressed="${!onlyLeft}">전체 ${n}</button><button data-s="1" aria-pressed="${onlyLeft}">남은 사람 ${l}</button></div>`:''}</div>`:`<div class="all"><div><b>서명이 모두 끝났습니다</b><span class="note">PDF로 저장해야 안전하게 보관됩니다.</span></div><button id="pdf" class="pri">PDF 만들기</button></div>`}
+ show(`<header>${BACK}<h1>${esc(doc.title)}<span class="note">${l?`${n}명 중 ${l}명 남음`:`${n}명 모두 확인`}</span></h1><div class="acts"><button id="edit">편집</button>${QR_API&&l&&!doc.qr&&TYPES[doc.type].people?'<button id="qr">QR</button>':''}${l?'<button id="pdf">PDF</button>':''}</div></header>
+ <main>${doc.qr?`<button id="qr" class="qrbar">${icon('qr')}<span class="tx"><b>QR로 서명받는 중</b><span class="note">눌러서 QR 보기, 마감하기</span></span>${icon('next','chev')}</button>`:''}${l?`<div class="guide"><p>본인 이름을 눌러 서명하세요</p>${many?`<div class="seg"><button data-s="" aria-pressed="${!onlyLeft}">전체 ${n}</button><button data-s="1" aria-pressed="${onlyLeft}">남은 사람 ${l}</button></div>`:''}</div>`:`<div class="all"><div><b>서명이 모두 끝났습니다</b><span class="note">PDF로 저장해야 안전하게 보관됩니다.</span></div><button id="pdf" class="pri">PDF 만들기</button></div>`}
  <div class="people">${doc.people.map((p,i)=>onlyLeft&&(signed(p)||p.note)?'':`<button data-p="${i}" class="${signed(p)?'done':p.note?'away':''}"><b>${esc(p.name)}</b><small>${esc([p.role,p.pos].filter(Boolean).join(' · '))}</small>${signed(p)?`<canvas role="img" aria-label="서명함"></canvas>`:`<span class="state">${esc(p.note||'서명하기')}</span>`}</button>`).join('')}</div></main>`,home);
  app.querySelectorAll('.people canvas').forEach(c=>{
   const i=+c.parentNode.dataset.p,r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=r.width*d;c.height=r.height*d;
@@ -467,6 +480,7 @@ function sheet(doc){
   if(signed(p)&&!await ask('다시 서명할까요?',`${p.name} 님은 이미 서명했습니다. 새로 서명하면 지금 서명을 대신합니다.`,'다시 서명'))return;
   signPerson(doc,p)});
  $('#edit').onclick=()=>edit(doc.type,doc);$('#pdf').onclick=()=>preview(doc);
+ if($('#qr'))$('#qr').onclick=()=>doc.qr?qrView(doc):qrStart(doc);if(doc.qr)watch(doc);
 }
 
 function preview(doc){
@@ -493,8 +507,8 @@ function openPad(o){
 function closePad(){cur=null;$('#pad').hidden=true;document.body.style.overflow='';app.inert=false}
 function signPerson(doc,p){
  const end=m=>{const y=scrollY,ok=save();sheet(doc);scrollTo(0,left(doc)?y:0);if(ok)toast(m)};
- openPad({name:[p.role,p.pos,p.name].filter(Boolean).join(' '),text:doc.f.statement||doc.title,notes:TYPES[doc.type].people?['출장','연가','불참',...(p.note?['표시 지우기']:[])]:[],
-  async note(x){if(signed(p)&&!await ask(`${x} 표시로 바꿀까요?`,`${p.name} 님의 지금 서명은 지워집니다.`,'바꾸기',true))return false;delete p.ink;delete p.at;if(x==='표시 지우기'){delete p.note;end(`${p.name} 님의 표시를 지웠습니다`);return}p.note=x;end(`${p.name} 님: ${x}`)},
+ openPad({name:[p.role,p.pos,p.name].filter(Boolean).join(' '),text:doc.f.statement||doc.title,notes:TYPES[doc.type].people?['출장','연가','불참',...(p.note?['표시 지우기']:signed(p)?['서명 지우기']:[])]:[],
+  async note(x){if(x==='서명 지우기'){if(!await ask('서명을 지울까요?',`${p.name} 님의 서명이 지워집니다.`,'지우기',true))return false;delete p.ink;delete p.at;end(`${p.name} 님의 서명을 지웠습니다`);return}if(signed(p)&&!await ask(`${x} 표시로 바꿀까요?`,`${p.name} 님의 지금 서명은 지워집니다.`,'바꾸기',true))return false;delete p.ink;delete p.at;if(x==='표시 지우기'){delete p.note;end(`${p.name} 님의 표시를 지웠습니다`);return}p.note=x;end(`${p.name} 님: ${x}`)},
   done(k){p.ink=k;p.at=Date.now();delete p.note;end(`${p.name} 님 서명을 저장했습니다`)}});
 }
 function fitPad(){const r=ink.getBoundingClientRect(),d=devicePixelRatio||1;ink.width=Math.round(r.width*d);ink.height=Math.round(r.height*d);paint()}
@@ -594,6 +608,145 @@ $('#padOk').onclick=()=>{
  const o=cur,k=strokes;closePad();o.done(k);
 };
 addEventListener('resize',()=>{if(cur)fitPad()});
+
+/* ---------- QR로 받기 (선택 기능) ----------
+   열쇠 두 개를 씀. 명단은 QR 안의 열쇠 k로, 서명은 담당자 기기에만 있는 개인키로 풀림.
+   서버는 둘 다 모르고, 참석자끼리도 남의 서명을 볼 수 없음 */
+const QR_API='', LOCKED='이름과 서명은 암호로 잠가 담당자에게만 보내요.';
+const u8=t=>new TextEncoder().encode(t), url64=b=>b64(new Uint8Array(b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''), unurl=t=>unb64(t.replace(/-/g,'+').replace(/_/g,'/'));
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n)), sleep=t=>new Promise(r=>setTimeout(r,t));
+const glue=(...a)=>{const o=new Uint8Array(a.reduce((n,b)=>n+b.length,0));let p=0;for(const b of a){o.set(b,p);p+=b.length}return o};
+const EC={name:'ECDH',namedCurve:'P-256'};
+async function api(path,body){
+ const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
+ try{const r=await fetch(`${QR_API}/${path}`,{method:'POST',body:JSON.stringify(body),signal:c.signal,referrerPolicy:'no-referrer'}),j=await r.json();if(!r.ok)throw Object.assign(new Error(j.error||'server'),{status:r.status});return j}
+ finally{clearTimeout(t)}
+}
+const metaKey=k=>crypto.subtle.importKey('raw',k,'AES-GCM',false,['encrypt','decrypt']);
+async function lockMeta(k,o){const iv=rnd(12);return url64(glue(iv,new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await metaKey(k),u8(JSON.stringify(o))))))}
+async function openMeta(k,t){const b=unurl(t);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12)},await metaKey(k),b.subarray(12))))}
+async function sigKey(priv,pub,use){
+ const s=await crypto.subtle.deriveBits({name:'ECDH',public:pub},priv,256),h=await crypto.subtle.importKey('raw',s,'HKDF',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(32),info:u8('tablet-sign')},h,{name:'AES-GCM',length:256},false,[use]);
+}
+async function lockSig(pub,id,i,o){
+ const me=await crypto.subtle.generateKey(EC,false,['deriveBits']),iv=rnd(12),k=await sigKey(me.privateKey,await crypto.subtle.importKey('raw',unurl(pub),EC,false,[]),'encrypt');
+ return url64(glue(new Uint8Array(await crypto.subtle.exportKey('raw',me.publicKey)),iv,new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:u8(id+'|'+i)},k,u8(JSON.stringify(o))))));
+}
+async function openSig(jwk,id,i,t){
+ const b=unurl(t),k=await sigKey(await crypto.subtle.importKey('jwk',jwk,EC,false,['deriveBits']),await crypto.subtle.importKey('raw',b.subarray(0,65),EC,false,[]),'decrypt');
+ return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(65,77),additionalData:u8(id+'|'+i)},k,b.subarray(77))));
+}
+const doneList=d=>d.people.flatMap((p,i)=>signed(p)||p.note?[i]:[]);
+async function qrStart(doc){
+ if(!await ask('QR로 서명을 받을까요?','참석자가 자기 폰으로 QR을 찍고 서명합니다. 이름과 서명은 암호로 잠가 서버를 거치며, 마감하거나 12시간이 지나면 서버에서 지워집니다.','QR 만들기'))return;
+ toast('QR을 만드는 중입니다');
+ try{
+  const k=rnd(16),pair=await crypto.subtle.generateKey(EC,true,['deriveBits']),secret=url64(rnd(24)),f=doc.f;
+  const meta=await lockMeta(k,{title:doc.title,school:doc.school,when:when(f),place:f.place||'',body:f.body||'',statement:f.statement||'',people:doc.people.map(p=>[p.pos||'',p.name]),pub:url64(await crypto.subtle.exportKey('raw',pair.publicKey))});
+  const r=await api('new',{meta,secret,n:doc.people.length,done:doneList(doc)});
+  doc.qr={id:r.id,secret,k:url64(k),priv:await crypto.subtle.exportKey('jwk',pair.privateKey),seq:0};
+  if(!save()){qrDrop(doc);return}
+  qrView(doc);
+ }catch(e){console.warn(e);$('#toast').hidden=true;tell('QR을 만들지 못했습니다',e.status===429?'잠시 뒤 다시 해 주세요.':'인터넷 연결을 확인하고 다시 해 주세요. QR 없이 이 기기에서 바로 서명받을 수도 있습니다.')}
+}
+function qrDrop(d){const{id,secret}=d.qr;delete d.qr;fetch(`${QR_API}/${id}/close`,{method:'POST',body:JSON.stringify({secret,force:true}),keepalive:true}).catch(()=>{})}
+/* 서명부나 QR 화면을 보고 있는 동안에만 새 서명을 받아 옴 */
+let looping=false,wake=()=>{},syncing=Promise.resolve(),stale=false;
+function watch(d){watching=d;if(looping)wake();else loop()}
+async function loop(){
+ looping=true;
+ while(watching?.qr){
+  const d=watching;
+  if(!document.hidden)try{const got=await sync(d);if(watching===d)refresh(d,got)}
+  catch(e){
+   if(e.status===404){delete d.qr;save();if(watching===d){if(!cur)sheet(d);tell('QR 받기가 끝났습니다','시간이 지나 서버에서 지워졌습니다. 받은 서명은 이 기기에 그대로 있습니다.')}break}
+   gate.full=false;if($('#qrState'))$('#qrState').textContent='인터넷 연결을 다시 확인하는 중입니다';
+  }
+  /* 한꺼번에 몰리면 쉬지 않고 이어서 받음 */
+  await new Promise(r=>{const t=setTimeout(r,gate.full?50:2500);wake=()=>{clearTimeout(t);r()}});
+ }
+ looping=false;
+}
+/* 이 기기에 저장한 뒤에야 다음 요청에서 받았다고 알리므로, 중간에 끊겨도 서명이 사라지지 않음 */
+function sync(d){return syncing=syncing.catch(()=>{}).then(async()=>{
+ const q=d.qr;if(!q)return[];
+ const r=await api(q.id+'/poll',{secret:q.secret,after:q.seq,done:doneList(d)}),got=[],old=q.seq;
+ Object.assign(gate,{id:q.id,ticket:r.ticket,full:r.sigs.length>=20});
+ for(const s of r.sigs){
+  if(s.seq<=q.seq)continue;
+  try{const o=await openSig(q.priv,q.id,s.i,s.data),p=d.people[s.i],k=cleanInk(o.ink);
+   if(p&&o.name===p.name&&k&&!signed(p)&&!p.note){p.ink=k;p.at=Date.now();got.push(p)}}catch(e){console.warn('sig',e)}
+  q.seq=s.seq;
+ }
+ if(q.seq!==old&&!save()){q.seq=old;got.forEach(p=>{delete p.ink;delete p.at});watching=null;return[]}
+ return got;
+})}
+const gate={};
+function refresh(d,got){
+ if($('.qr')){qrDraw(d,got);return}
+ if(got.length)stale=true;
+ /* 태블릿에서 서명하는 중이면 끝난 뒤에 화면을 바꿈 */
+ if(stale&&!cur&&!$('dialog')){stale=false;const y=scrollY;sheet(d);scrollTo(0,left(d)?y:0);if(got.length)toast(got.length>1?`${got[0].name} 님 외 ${got.length-1}명이 서명했습니다`:`${got[0].name} 님이 서명했습니다`)}
+}
+function qrView(doc){
+ show(`<header>${BACK}<h1>${esc(doc.title)}</h1><span></span></header><main class="qr"><div class="qrbox" role="img" aria-label="서명용 QR 코드"><p class="note">QR을 준비하는 중입니다</p></div>
+ <div class="qrside"><p class="big" id="qrN"></p><p class="last" id="qrLast" role="status"></p><h2>폰 카메라로 찍고<br>이름을 골라 서명하세요</h2><p class="note" id="qrState"></p><button id="qrEnd" class="full">마감하기</button></div></main>`,()=>sheet(doc));
+ $('#qrEnd').onclick=()=>qrEnd(doc);keepAwake(true);qrDraw(doc,[]);watch(doc);
+}
+let qrLib;
+async function qrDraw(doc,got){
+ const n=doc.people.length,l=left(doc);
+ $('#qrN').innerHTML=`${n-l}<small> / ${n}명</small>`;if(got.length)$('#qrLast').textContent=`${got.map(p=>p.name).slice(0,3).join(', ')} 님 완료`;
+ $('#qrState').textContent=l?'QR은 30초마다 바뀝니다.':'모두 끝났습니다. 마감한 뒤 PDF로 저장하세요.';$('#qrEnd').classList.toggle('pri',!l);
+ const box=$('.qrbox');if(gate.id!==doc.qr?.id||!gate.ticket||box.dataset.t===gate.ticket)return;
+ try{qrLib||=(await import('./lib/qrcode.mjs')).default}catch(e){return}
+ if(!box.isConnected||!doc.qr)return;
+ const q=qrLib(0,'M');q.addData(`${location.origin}${location.pathname}#c=${doc.qr.id}.${doc.qr.k}.${gate.ticket}`);q.make();
+ const m=q.getModuleCount();let d='';for(let y=0;y<m;y++)for(let x=0;x<m;x++)if(q.isDark(y,x))d+=`M${x} ${y}h1v1h-1z`;
+ box.innerHTML=`<svg viewBox="-2 -2 ${m+4} ${m+4}" shape-rendering="crispEdges"><path d="${d}" fill="#000"/></svg>`;box.dataset.t=gate.ticket;
+}
+async function qrEnd(doc){
+ const l=left(doc);
+ if(!await ask('QR 받기를 마감할까요?',l?`아직 ${l}명이 남았습니다. 마감하면 폰으로는 더 서명할 수 없고, 남은 사람은 이 기기에서 서명할 수 있습니다.`:'서버에 있던 자료를 지우고 끝냅니다.','마감하기'))return;
+ try{
+  for(let i=0;;i++){await sync(doc);if(!doc.qr)break;try{await api(doc.qr.id+'/close',{secret:doc.qr.secret,after:doc.qr.seq});break}catch(e){if(e.message!=='more'||i>60)throw e}}
+ }catch(e){if(e.status!==404){tell('마감하지 못했습니다','인터넷 연결을 확인하고 다시 눌러 주세요. 받은 서명은 이 기기에 저장되어 있습니다.');return}}
+ delete doc.qr;save();sheet(doc);toast('마감하고 서버 자료를 지웠습니다');
+}
+
+/* ---------- 참석자 폰 화면 ---------- */
+const CI='tablet-sign-in';
+async function checkIn(hash){
+ let c;
+ if(hash){const[id,k,ticket]=hash.split('.');c={id,k,ticket};history.replaceState(null,'',location.pathname)}else c=JSON.parse(sessionStorage.getItem(CI));
+ const wait=t=>show(`<main class="root one in"><section class="panel sent"><h1>${t}</h1></section></main>`);
+ const stop=(t,m,again)=>{if(!again)sessionStorage.removeItem(CI);show(`<main class="root one in"><section class="panel sent"><h1>${t}</h1><p>${m}</p>${again?'<button id="again" class="pri full">다시 하기</button>':''}</section></main>`);if(again)$('#again').onclick=again};
+ const fail=(e,again)=>e.message==='closed'?stop('마감된 서명입니다','담당자에게 말씀해 주세요.'):e.message==='expired'?stop('QR이 바뀌었습니다','화면의 QR을 다시 찍어 주세요.'):stop('연결하지 못했습니다','인터넷 연결을 확인하고 다시 눌러 주세요.',again);
+ const enter=async()=>{
+  wait('명단을 불러오는 중입니다');let r,m;
+  try{r=await api(c.id+'/join',c.token?{token:c.token}:{ticket:c.ticket})}catch(e){fail(e,enter);return}
+  try{m=await openMeta(unurl(c.k),r.meta)}catch(e){stop('QR을 읽지 못했습니다','화면의 QR을 다시 찍어 주세요.');return}
+  c={id:c.id,k:c.k,token:r.token};try{sessionStorage.setItem(CI,JSON.stringify(c))}catch(e){}
+  list(m,new Set(r.done));
+ };
+ const list=(m,done)=>{
+  const info=[m.when,m.place].filter(Boolean).join(' · ');
+  show(`<main class="root one in"><section class="panel"><div class="brand"><h1>${esc(m.title)}</h1></div>${info?`<p class="note">${esc(info)}</p>`:''}${m.body?`<p>${esc(m.body)}</p>`:''}${m.statement?`<p class="quote">${esc(m.statement)}</p>`:''}</section>
+  <section class="panel"><h2>본인 이름을 고르세요</h2>${m.people.length>8?`<div class="search">${icon('search')}<input id="q" type="search" placeholder="이름 찾기" aria-label="이름 찾기" autocomplete="off"></div>`:''}<div class="names"></div><p class="note foot">${LOCKED}</p></section></main>`);
+  const draw=()=>{const q=($('#q')?.value||'').replace(/\s/g,'');$('.names').innerHTML=m.people.map(([pos,name],i)=>!name.replace(/\s/g,'').includes(q)?'':`<button data-n="${i}" ${done.has(i)?'disabled':''}><span>${esc(name)}</span><small>${done.has(i)?'완료':esc(pos)}</small></button>`).join('')||'<p class="empty">명단에 없는 이름입니다. 담당자에게 말씀해 주세요.</p>';
+   on('[data-n]',e=>{const i=+e.dataset.n,[pos,name]=m.people[i];openPad({name:[pos,name].filter(Boolean).join(' '),text:m.statement||m.title,done:ink=>send(m,done,i,ink)})})};
+  if($('#q'))$('#q').oninput=draw;draw();
+ };
+ const send=async(m,done,i,ink)=>{
+  const name=m.people[i][1];wait('서명을 보내는 중입니다');
+  try{const data=await lockSig(m.pub,c.id,i,{name,ink});await api(c.id+'/send',{token:c.token,i,data})}
+  catch(e){if(e.message==='taken'){done.add(i);list(m,done);tell('이미 서명한 이름입니다',`${name} 님은 서명이 끝났습니다. 본인이 한 것이 아니면 담당자에게 말씀해 주세요.`)}else fail(e,()=>send(m,done,i,ink));return}
+  sessionStorage.removeItem(CI);
+  show(`<main class="root one in"><section class="panel sent">${icon('done')}<h1>서명을 보냈습니다</h1><p>${esc(name)} 님, 이제 화면을 닫아도 됩니다.</p></section></main>`);
+ };
+ enter();
+}
 
 /* ---------- A4 그리기 (200dpi) ---------- */
 const PW=1654,PH=2339,M=130;
@@ -817,10 +970,12 @@ function makePdf(pages,title){
  put(`xref\n0 ${N}\n0000000000 65535 f \n`+off.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size ${N}/Root 1 0 R/Info 3 0 R>>\nstartxref\n${x}\n%%EOF`);
  const all=new Uint8Array(pos);let q=0;for(const b of parts){all.set(b,q);q+=b.length}return all;
 }
-home();
+const invite=location.hash.startsWith('#c=')?location.hash.slice(3):'';let waiting='';try{waiting=sessionStorage.getItem(CI)}catch(e){}
+if(QR_API&&(invite||waiting))checkIn(invite);else home();
+addEventListener('hashchange',()=>{if(location.hash.startsWith('#c='))location.reload()});
 /* PDF에도 같은 글꼴이 쓰이도록 미리 받아 둠 */
 const fonts=Promise.all([400,600,700].map(w=>document.fonts.load(`${w} 20px Pretendard`,'가'))).catch(()=>{});
-if('serviceWorker'in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(!invite&&!waiting&&'serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>

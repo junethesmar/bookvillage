@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self'; font-src 'self' data: blob:; img-src 'self' blob: data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self'; font-src 'self' data: blob:; img-src 'self' blob: data:; connect-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
 <title>태블릿 서명부</title>
 <style>
 @font-face{font-family:Pretendard;font-weight:400;font-display:swap;src:url(fonts/Pretendard-Regular.subset.woff2) format("woff2")}
@@ -73,6 +73,7 @@ h2{font-size:22px;font-weight:700;line-height:1.3;letter-spacing:-.03em;margin:0
 .stack>*+*{margin-top:18px}.stack .panel p+p{margin-top:8px}
 .steps{margin:0;padding-left:1.4em}.steps li{padding-left:4px}.steps li+li{margin-top:8px}
 .quote{-webkit-user-select:text;user-select:text;padding:16px 18px;border-radius:14px;background:#f3f5fa;margin:12px 0 16px!important}
+.pair{display:flex;gap:10px;margin-top:16px}.pair button{flex:1;min-height:54px}
 .full{width:100%;min-height:54px}
 /* 작성 */
 .write{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,390px);gap:36px;align-items:start}
@@ -126,7 +127,9 @@ textarea{resize:vertical;min-height:104px;line-height:1.5}
 .mark::before{content:"";position:absolute;inset:-8px}
 .mark.sel{outline:2px solid var(--key);outline-offset:4px;border-radius:2px;cursor:move;touch-action:none}
 .bartop{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;justify-content:space-between;max-width:900px;margin:0 auto 12px}
-#tools{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:3;display:flex;gap:2px;width:max-content;max-width:calc(100vw - 16px);padding:6px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-radius:20px;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 10px 34px rgba(0,0,0,.18)}
+#tools,#cont{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:3;display:flex;gap:2px;width:max-content;max-width:calc(100vw - 16px);padding:6px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-radius:20px;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 10px 34px rgba(0,0,0,.18)}
+#cont .pri{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:56px;padding:6px 26px;line-height:1.3}#cont small{font-size:14px;font-weight:400}#cont .icbtn{color:var(--sub);font-size:15px;width:auto;padding:0 14px}
+.ghost{position:absolute;border:2px dashed var(--key);background:rgba(11,83,245,.08);border-radius:3px;pointer-events:none}
 #tools button{white-space:nowrap}#tools button:not(.pri){background:transparent;font-weight:400}
 #after{max-width:900px;margin:0 auto 20px}#after div{flex:1 1 260px}
 /* 알림과 확인 창 */
@@ -148,9 +151,9 @@ body,#pad{-webkit-user-select:none;user-select:none}input,textarea{-webkit-user-
  dialog.menu{width:100%;max-width:none;margin:auto 0 0;border-radius:26px 26px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom))}#tabs button{flex:1}}
 @media(max-height:560px){#pad{gap:8px;padding-top:10px;padding-bottom:10px}#padText{max-height:3em}#pad .bot .pri{min-height:48px}}
 @media(prefers-reduced-motion:reduce){*,*::after{transition:none!important}}
-@media(prefers-reduced-transparency:reduce){#tabs,#tools{background:var(--paper)}}
+@media(prefers-reduced-transparency:reduce){#tabs,#tools,#cont{background:var(--paper)}}
 </style>
-<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="app.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="서명부"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <meta name="theme-color" content="#ffffff">
 </head>
 <body>
@@ -187,7 +190,12 @@ const KEY='tablet-sign-v1', RKEY=KEY+'-roster', SKEY=KEY+'-school';
 let docs=[];
 try{docs=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){docs=[]}
 const get=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
+const newId=()=>crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2);
+docs.forEach(d=>d.id||=newId());
+/* 브라우저가 공간을 비울 때 이 자료를 지우지 않도록 요청 */
+let asked=false;
 function save(){
+ if(!asked){asked=true;navigator.storage?.persist?.().catch(()=>{})}
  try{localStorage.setItem(KEY,JSON.stringify(docs));return true}
  catch(e){tell('태블릿에 저장하지 못했습니다','저장 공간이 부족할 수 있습니다. 화면을 닫기 전에 PDF를 먼저 저장하세요.');return false}
 }
@@ -315,18 +323,71 @@ function roster(){
 }
 const QUESTION='연수 등록부를 종이 출력 없이 태블릿에서 PDF에 직접 자필 서명받아 K-에듀파인에 첨부·결재하려고 합니다. 종이 원본이 처음부터 없는 경우 이 전자파일을 원본으로 보고, 비전자기록물 등록과 출력물 보관을 생략해도 되는지요?';
 function about(){
- root('more',`<main class="root one stack"><section class="panel"><div class="brand"><h1>더보기</h1></div><h2>사용 방법</h2><ol class="steps"><li>PDF를 불러오거나 양식을 고릅니다.</li><li>태블릿을 돌리며 각자 서명합니다.</li><li>PDF로 저장해 K-에듀파인에 첨부합니다.</li></ol></section>
+ root('more',`<main class="root one stack"><section class="panel"><div class="brand"><h1>더보기</h1></div><h2>사용 방법</h2><ol class="steps"><li>PDF를 불러오거나 양식을 고릅니다. PDF는 첫 서명 칸만 누르면 다음 칸으로 이어집니다.</li><li>태블릿을 돌리며 각자 서명합니다.</li><li>PDF로 저장해 K-에듀파인에 첨부합니다.</li></ol></section>
  <section class="panel"><h2>기록물 담당자에게 물어보기</h2><p>출력본을 보관하지 않아도 되는지는 학교나 교육청 기준에 따라 다를 수 있어요. 처음 쓰기 전에 확인하고 답변을 남겨 두세요.</p><p class="quote">${QUESTION}</p><button id="copy" class="full">질문 복사</button></section>
+ <section class="panel"><h2>백업</h2><p>문서, 서명, 명단을 파일 하나로 저장해요. 기기를 바꾸거나 자료가 지워졌을 때 다시 불러올 수 있어요.</p><p class="note">이름과 서명이 그대로 들어 있으니 다른 사람이 볼 수 없는 곳에 보관하세요.</p><div class="pair"><button id="bout" class="pri">백업 저장</button><button id="bin">백업 불러오기</button></div><input id="bfile" type="file" accept="application/json,.json" hidden></section>
+ ${IOS&&!navigator.standalone?`<section class="panel"><h2>홈 화면에 추가하세요</h2><p>Safari는 7일 넘게 쓰지 않은 사이트의 자료를 지울 수 있어요. 공유 버튼에서 <b>홈 화면에 추가</b>를 누르고 그 아이콘으로 쓰면 더 안전해요.</p><p class="note">홈 화면 앱에는 지금 자료가 옮겨지지 않아요. 먼저 백업을 저장한 뒤 앱에서 불러오세요.</p></section>`:''}
  <section class="panel"><h2>개인정보</h2><p>명단, 서명, 불러온 PDF는 이 기기에만 저장되고 인터넷으로 보내지 않아요. 브라우저 기록을 지우면 함께 사라져요.</p><button id="wipe" class="del full" style="margin-top:16px">이 기기의 자료 모두 지우기</button></section></main>`);
  $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(QUESTION);toast('질문을 복사했습니다')}catch(e){tell('복사하지 못했습니다','문장을 길게 눌러 직접 복사해 주세요.')}};
+ $('#bout').onclick=backup;$('#bin').onclick=()=>$('#bfile').click();$('#bfile').onchange=e=>{const x=e.target.files[0];e.target.value='';if(x)restore(x)};
  $('#wipe').onclick=async()=>{if(!await ask('자료를 모두 지울까요?',`문서 ${docs.length}개와 명단, 학교 이름이 지워집니다. PDF로 저장하지 않은 서명은 되살릴 수 없습니다.`,'모두 지우기',true))return;
   docs.forEach(d=>d.type==='pdf'&&files.del(d.id));docs=[];try{[KEY,RKEY,SKEY].forEach(k=>localStorage.removeItem(k))}catch(e){}home();toast('자료를 모두 지웠습니다')};
 }
+/* ---------- 백업 ---------- */
+const b64=b=>{let t='';for(let i=0;i<b.length;i+=32768)t+=String.fromCharCode(...b.subarray(i,i+32768));return btoa(t)};
+const unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function backup(){
+ if(!docs.length&&!get(RKEY)&&!get(SKEY)){toast('백업할 자료가 아직 없습니다');return}
+ try{
+  const pdf={};let lost=0;for(const d of docs)if(d.type==='pdf'){const b=await files.get(d.id);b?pdf[d.id]=b64(b):lost++}
+  const t=new Date(),day=[t.getFullYear(),t.getMonth()+1,t.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
+  const ok=await saveFile(new Blob([JSON.stringify({app:'tablet-sign',v:1,docs,pdf,roster:get(RKEY),school:get(SKEY)})],{type:'application/json'}),`서명부_백업_${day}.json`);
+  if(ok)lost?tell('일부만 백업했습니다',`원본 PDF를 찾지 못한 문서 ${lost}개는 불러올 수 없습니다.`):toast(`문서 ${docs.length}개를 백업했습니다`);
+ }catch(e){console.warn(e);tell('백업하지 못했습니다','다시 한번 눌러 주세요.')}
+}
+/* 백업 파일은 밖에서 온 자료이므로 아는 항목만, 맞는 형식만 골라 받음 */
+function cleanDoc(d){
+ const str=v=>typeof v==='string'?v.slice(0,5000):'',num=v=>Number.isFinite(v)?v:null;
+ const ink=k=>{if(!Array.isArray(k))return null;const o=k.map(q=>Array.isArray(q)?q.filter(p=>Array.isArray(p)&&num(p[0])!==null&&num(p[1])!==null).map(p=>[p[0],p[1]]):[]).filter(q=>q.length);return o.length?o:null};
+ if(!d||typeof d!=='object')return null;const base={type:d.type,id:/^[\w-]{1,80}$/.test(d.id)?d.id:newId(),title:str(d.title)||'제목 없음'};
+ if(d.type==='pdf')return{...base,h:num(d.h)||22,z:num(d.z)||1,marks:(Array.isArray(d.marks)?d.marks:[]).map(m=>{const k=ink(m?.ink);if(!k||![m.p,m.x,m.y,m.h].every(v=>num(v)!==null))return null;const o={p:m.p,x:m.x,y:m.y,h:m.h,ink:k};if(num(m.w))o.w=m.w;if(num(m.at))o.at=m.at;return o}).filter(Boolean)};
+ if(!Object.hasOwn(TYPES,d.type)||!Array.isArray(d.people))return null;
+ const f={};for(const[k]of TYPES[d.type].fields)f[k]=str(d.f?.[k]);
+ const people=d.people.map(p=>{if(!p||!str(p.name))return null;const o={name:str(p.name),pos:str(p.pos)};if(p.role)o.role=str(p.role);const k=ink(p.ink);if(k)o.ink=k;else if(p.note)o.note=str(p.note);if(num(p.at))o.at=p.at;return o}).filter(Boolean);
+ return people.length?{...base,school:str(d.school),f,people}:null;
+}
+async function restore(file){
+ let b;try{b=JSON.parse(await file.text())}catch(e){}
+ if(b?.app!=='tablet-sign'||!Array.isArray(b.docs)){tell('백업 파일이 아닙니다','이 앱에서 저장한 서명부_백업 파일을 골라 주세요.');return}
+ const add=[],put=[];let same=0,bad=0;
+ for(const raw of b.docs){
+  const d=cleanDoc(raw);if(!d){bad++;continue}
+  const old=docs.find(x=>x.id===d.id),srcId=d.id;
+  /* 같은 문서인데 내용이 다르면 덮어쓰지 않고 따로 추가 */
+  if(old){if(JSON.stringify(cleanDoc(old))===JSON.stringify(d)){same++;continue}d.id=newId();d.title+=' (백업)'}
+  if(d.type==='pdf'){let p;try{p=unb64(b.pdf[srcId])}catch(e){}if(!p?.length){bad++;continue}put.push([d.id,p])}
+  add.push(d);
+ }
+ const before=docs;
+ try{for(const[id,p]of put)await files.put(id,p);docs=[...add,...docs];localStorage.setItem(KEY,JSON.stringify(docs))}
+ catch(e){docs=before;put.forEach(([id])=>files.del(id));tell('백업을 불러오지 못했습니다','저장 공간이 부족할 수 있습니다. 끝난 문서를 지운 뒤 다시 해 주세요.');return}
+ let kept=false;try{for(const[k,v]of[[RKEY,b.roster],[SKEY,b.school]])if(typeof v==='string'&&v){if(!get(k))localStorage.setItem(k,v);else if(get(k)!==v)kept=true}}catch(e){}
+ const more=[same&&`이미 있는 문서 ${same}개는 그대로 두었습니다.`,bad&&`읽지 못한 문서가 ${bad}개 있습니다.`,kept&&'명단과 학교 이름은 지금 저장된 것을 유지했습니다.'].filter(Boolean).join('\n');
+ library();await tell(add.length?`문서 ${add.length}개를 불러왔습니다`:'새로 불러온 문서가 없습니다',more);
+}
+
 async function removeDoc(d){
  if(!await ask('서명부를 삭제할까요?',`'${d.title}'\nPDF로 저장하지 않은 서명은 되살릴 수 없습니다.`,'삭제',true))return;
  docs=docs.filter(x=>x!==d);save();if(d.type==='pdf')files.del(d.id);home();toast('서명부를 삭제했습니다');
 }
 /* 저장한 다음 할 일 안내 */
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+/* 파일 내보내기. 아이폰·아이패드의 홈 화면 앱은 내려받기가 막힐 수 있어 공유 창(파일에 저장)을 씀. 취소하면 false */
+async function saveFile(blob,name){
+ const file=new File([blob],name,{type:blob.type});
+ if(IOS&&navigator.standalone&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return true}catch(e){if(e.name==='AbortError')return false}}
+ const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);return true;
+}
 function afterSave(d){const a=$('#after');if(!a)return;a.hidden=false;a.className='all';a.innerHTML='<div><b>PDF를 저장했습니다</b><span class="note">파일이 열리는지 확인한 뒤 K-에듀파인에 첨부하세요. 함께 쓰는 태블릿이면 서명부를 삭제하세요.</span></div><button class="del">이 서명부 삭제</button>';a.querySelector('button').onclick=()=>removeDoc(d);scrollTo({top:0})}
 
 function edit(type,doc){
@@ -359,7 +420,7 @@ function edit(type,doc){
   /* 이미 서명한 사람이 있는데 본문을 바꾸면 서명한 내용과 달라지므로 확인 */
   const body=f=>JSON.stringify(Object.entries(f).filter(([k,v])=>v&&k!=='p1'&&k!=='p2'));
   if(m&&(doc.title!==x.title||body(doc.f)!==body(x.f))&&!await ask('문서 내용을 바꿀까요?',`이미 ${m}명이 서명했습니다. 바꾸면 그분들이 보고 서명한 내용과 달라집니다.`,'바꾸기',true))return;
-  if(!doc){doc={type};docs.unshift(doc)}
+  if(!doc){doc={type,id:newId()};docs.unshift(doc)}
   Object.assign(doc,x);
   try{localStorage.setItem(SKEY,x.school);if(R)localStorage.setItem(RKEY,R.value)}catch(e){}
   clearTimeout(timer);save();sheet(doc);
@@ -389,8 +450,7 @@ function preview(doc){
  const blob=new Blob([bytes],{type:'application/pdf'}),file=new File([blob],name,{type:'application/pdf'});
  const canShare=!!(navigator.canShare&&navigator.canShare({files:[file]})),l=left(doc);
  show(`<header>${BACK}<h1>PDF 확인<span class="note">${l?`아직 서명하지 않은 사람 ${l}명`:'이대로 저장됩니다'}</span></h1><div class="acts">${canShare?'<button id="share">공유</button>':''}<button id="dl" class="pri">저장</button></div></header><main class="pages"><div id="after" hidden></div>${pages.map((p,i)=>`<img alt="${i+1}쪽" src="${p}">`).join('')}</main>`,()=>sheet(doc));
- const u=URL.createObjectURL(blob);urls.push(u);
- $('#dl').onclick=()=>{const a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();afterSave(doc)};
+ $('#dl').onclick=async()=>{if(await saveFile(blob,name))afterSave(doc)};
  if(canShare)$('#share').onclick=()=>navigator.share({files:[file]}).catch(e=>{if(e.name!=='AbortError')toast('공유하지 못했습니다. 저장을 눌러 주세요')});
 }
 
@@ -539,7 +599,7 @@ async function importPdf(file){
   const d=await openPdf(b);await d.destroy();
   /* 서명을 다 받은 뒤 저장이 막히지 않도록 미리 확인 */
   await (await loadLib()).PDFDocument.load(b,{updateMetadata:false});
-  const doc={type:'pdf',id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),title:file.name.replace(/\.pdf$/i,''),marks:[],h:22};
+  const doc={type:'pdf',id:newId(),title:file.name.replace(/\.pdf$/i,''),marks:[],h:22};
   await files.put(doc.id,b).catch(()=>tell('PDF를 태블릿에 보관하지 못했습니다','화면을 닫기 전에 서명한 PDF를 저장하세요.'));
   docs.unshift(doc);save();$('#toast').hidden=true;pdfSheet(doc);
  }catch(e){console.warn(e);$('#toast').hidden=true;
@@ -548,7 +608,7 @@ async function importPdf(file){
   else tell('PDF를 열지 못했습니다','PDF가 맞는지 확인하고, 다시 저장한 파일로 불러와 주세요.')}
 }
 /* 서명 위치와 크기 단위는 PDF 포인트(pt), 원점은 보이는 쪽의 왼쪽 위 */
-function geo(m){const b=bounds(m.ink),k=Math.min(m.h*3.2/b.W,m.h/b.H),w=b.W*k,h=b.H*k;return{k,w,h,ox:m.x-b.cx*k,oy:m.y-b.cy*k,lw:Math.max(.6,m.h*.036)}}
+function geo(m){const b=bounds(m.ink),k=Math.min((m.w||m.h*3.2)/b.W,m.h/b.H),w=b.W*k,h=b.H*k;return{k,w,h,ox:m.x-b.cx*k,oy:m.y-b.cy*k,lw:Math.max(.6,m.h*.036)}}
 function keepIn(m,W,H){const g=geo(m);m.x=Math.min(Math.max(m.x,g.w/2),W-g.w/2);m.y=Math.min(Math.max(m.y,g.h/2),H-g.h/2)}
 function markSvg(m){
  const g=geo(m),x0=m.x-g.w/2,y0=m.y-g.h/2,f=n=>n.toFixed(2);let d='';
@@ -556,6 +616,34 @@ function markSvg(m){
   for(let i=1;i<n-1;i++)d+=`Q${X(i)} ${Y(i)} ${f(g.ox+(s[i][0]+s[i+1][0])/2*g.k)} ${f(g.oy+(s[i][1]+s[i+1][1])/2*g.k)}`;d+=`L${X(n-1)} ${Y(n-1)}`}
  return `<svg viewBox="${f(x0)} ${f(y0)} ${f(g.w)} ${f(g.h)}"><path d="${d}" fill="none" stroke="#0b1733" stroke-width="${f(g.lw)}" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 }
+/* 표의 선을 읽어 누른 자리의 칸을 찾음. 스캔한 양식에서도 쓸 수 있게 글자 정보가 아니라 그림을 봄 */
+async function loadGrid(P){
+ if(P.grid)return P.grid;
+ const k=Math.min(2.5,2600/Math.max(P.vp.width,P.vp.height)),v=P.page.getViewport({scale:k}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;
+ const x=c.getContext('2d',{willReadFrequently:true});await P.page.render({canvasContext:x,viewport:v}).promise;
+ const w=c.width,h=c.height,d=x.getImageData(0,0,w,h).data,g=new Uint8Array(w*h);for(let i=0;i<g.length;i++)g[i]=(d[i*4]*3+d[i*4+1]*6+d[i*4+2])/10;c.width=0;
+ let text=[];try{text=(await P.page.getTextContent()).items.filter(t=>t.str?.trim()).map(t=>{const[a,b,,,e,f]=t.transform,m=P.vp.transform;return{s:t.str,x:m[0]*e+m[2]*f+m[4],y:m[1]*e+m[3]*f+m[5]-Math.hypot(a,b)*.35,w:t.width}})}catch(e){}
+ return P.grid={k,w,h,g,text};
+}
+function findCell(G,x,y){
+ const{k,w,h,g}=G,X=Math.round(x*k),Y=Math.round(y*k),R=Math.round(10*k);if(X<R||X>=w-R||Y<1||Y>=h-1)return null;
+ const dark=(cx,cy)=>g[cy*w+cx];
+ /* 배경보다 뚜렷이 어두운 점이 이어지면 선으로 봄 */
+ const s=[];for(let i=-R;i<=R;i+=2)s.push(dark(X+i,Y));s.sort((a,b)=>a-b);const lim=Math.max(s[s.length>>1],180)-35;
+ const row=yy=>{let n=0;for(let i=-R;i<=R;i++)if(dark(X+i,yy)<lim)n++;return n/(2*R+1)>=.6};
+ const seekY=d=>{for(let yy=Y,m=0;yy>0&&yy<h-1&&m<170*k;yy+=d,m++)if(row(yy))return yy;return null};
+ const t=seekY(-1),b=seekY(1);if(t===null||b===null)return null;
+ const ch=(b-t)/k;if(ch<9||ch>160)return null;
+ const col=xx=>{let n=0,a=t+3,z=b-3;for(let yy=a;yy<=z;yy++)if(dark(xx,yy)<lim)n++;return n/(z-a+1)>=.75};
+ const seekX=d=>{for(let xx=X;xx>0&&xx<w-1;xx+=d)if(col(xx))return xx;return null};
+ const l=seekX(-1),q=seekX(1);if(l===null||q===null||q-l<14*k)return null;
+ let e=b;while(e<h-1&&row(e))e++;
+ let n=0,all=0;for(let yy=t+4;yy<b-4;yy+=2)for(let xx=l+4;xx<q-4;xx+=2){all++;if(dark(xx,yy)<lim)n++}
+ return{l:l/k,r:q/k,t:t/k,b:b/k,end:e/k,blank:n/all<.004};
+}
+/* 같은 줄에서 칸 왼쪽에 적힌 글자. 누구 차례인지 보여 줌 */
+function rowText(G,c){const L=G.text.filter(t=>t.y>c.t&&t.y<c.b&&t.x<c.l&&t.x>c.l-330).sort((a,b)=>a.x-b.x);let o='',e=null;for(const t of L){o+=(e!==null&&t.x-e>2?' ':'')+t.s.trim();e=t.x+t.w}return o.slice(0,40)}
+function nextCell(G,c,x){const n=findCell(G,x,c.end+Math.min(5,(c.b-c.t)/3));if(!n||n.t<c.t+4)return null;const a=(n.b-n.t)/(c.b-c.t);return a>.6&&a<1.7&&Math.abs(n.l-c.l)<6&&Math.abs(n.r-c.r)<6?n:null}
 let view=null;
 function stopPages(){if(!view)return;view.io.disconnect();view.pdf.destroy();view=null}
 async function pdfSheet(doc){
@@ -564,10 +652,10 @@ async function pdfSheet(doc){
  let pdf;try{pdf=await openPdf(bytes)}catch(e){tell('PDF를 열지 못했습니다','인터넷 연결을 확인하고 다시 해 주세요.');return}
  const pages=[];for(let i=1;i<=pdf.numPages;i++){const page=await pdf.getPage(i);pages.push({page,vp:page.getViewport({scale:1})})}
  show(`<header>${BACK}<h1>${esc(doc.title)}<span class="note" id="cnt"></span></h1><div class="acts"><button id="share" hidden>공유</button><button id="dl" class="pri">저장</button></div></header>
- <main style="padding-bottom:140px"><div id="after" hidden></div><div class="bartop"><p class="note">서명을 누르면 옮기거나 크기를 바꿀 수 있습니다.</p></div>
+ <main style="padding-bottom:140px"><div id="after" hidden></div><div class="bartop"><p class="note">첫 칸에 서명하면 아래 칸으로 이어집니다. 서명을 누르면 옮기거나 크기를 바꿀 수 있습니다.</p></div>
  ${pages.map((p,i)=>`<div class="sheetpage" data-i="${i}" style="aspect-ratio:${p.vp.width}/${p.vp.height}"><canvas></canvas><div class="marks"></div></div>`).join('')}</main>
- <div id="tools" hidden><button data-t="small">작게</button><button data-t="big">크게</button><button data-t="redo">다시 쓰기</button><button data-t="del" class="del">지우기</button><button data-t="ok" class="pri">확인</button></div>`,home);
- const els=[...app.querySelectorAll('.sheetpage')];let sel=null,drag=null,moved=false;
+ <div id="tools" hidden><button data-t="small">작게</button><button data-t="big">크게</button><button data-t="redo">다시 쓰기</button><button data-t="del" class="del">지우기</button><button data-t="ok" class="pri">확인</button></div><div id="cont" hidden><button id="contgo" class="pri">다음 칸에 이어서 서명<small id="contwho"></small></button><button id="contno" class="icbtn">닫기</button></div>`,home);
+ const els=[...app.querySelectorAll('.sheetpage')];let sel=null,drag=null,moved=false,next=null,busy=false;
  /* 보이는 쪽만 그려서 태블릿 메모리를 아낌 */
  const io=new IntersectionObserver(es=>es.forEach(e=>{const P=pages[+e.target.dataset.i],c=e.target.querySelector('canvas');
   if(!e.isIntersecting){P.task?.cancel();P.task=null;c.width=c.height=0;return}
@@ -575,8 +663,22 @@ async function pdfSheet(doc){
   P.task=P.page.render({canvasContext:c.getContext('2d'),viewport:v});P.task.promise.catch(()=>{})}),{rootMargin:'600px'});
  view={io,pdf};els.forEach(e=>io.observe(e));
  const draw=()=>{els.forEach((el,i)=>{const{width:W,height:H}=pages[i].vp;el.querySelector('.marks').innerHTML=doc.marks.map((m,n)=>{if(m.p!==i)return'';const g=geo(m);
-   return `<div class="mark${m===sel?' sel':''}" data-m="${n}" style="left:${(m.x-g.w/2)/W*100}%;top:${(m.y-g.h/2)/H*100}%;width:${g.w/W*100}%;height:${g.h/H*100}%">${markSvg(m)}</div>`}).join('')});
-  $('#tools').hidden=!sel;$('#cnt').textContent=doc.marks.length?`서명 ${doc.marks.length}개`:'서명할 자리를 누르세요'};
+   return `<div class="mark${m===sel?' sel':''}" data-m="${n}" style="left:${(m.x-g.w/2)/W*100}%;top:${(m.y-g.h/2)/H*100}%;width:${g.w/W*100}%;height:${g.h/H*100}%">${markSvg(m)}</div>`}).join('')+(next&&next.p===i&&!sel?`<div class="ghost" style="left:${next.c.l/W*100}%;top:${next.c.t/H*100}%;width:${(next.c.r-next.c.l)/W*100}%;height:${(next.c.b-next.c.t)/H*100}%"></div>`:'')});
+  $('#tools').hidden=!sel;$('#cont').hidden=!!sel||!next;if(next){$('#contwho').textContent=next.who;$('#contwho').hidden=!next.who}$('#cnt').textContent=doc.marks.length?`서명 ${doc.marks.length}개`:'서명할 자리를 누르세요'};
+ /* 칸 안에 맞춰 서명을 놓음. 글자가 있는 칸은 누른 자리를 지킴 */
+ const place=(i,x,y,c,ink)=>{
+  const m={p:i,x,y,h:doc.h,ink,at:Date.now()},v=pages[i].vp;
+  if(c){const H=c.b-c.t,W=c.r-c.l,z=doc.z||1;m.h=Math.min(H*.78,44)*z;m.w=Math.min(m.h*3.2,W*.92);if(c.blank){m.y=(c.t+c.b)/2;if(W<=260)m.x=(c.l+c.r)/2}}
+  keepIn(m,v.width,v.height);doc.marks.push(m);save();return m};
+ const used=(i,c)=>doc.marks.some(m=>m.p===i&&m.x>c.l&&m.x<c.r&&m.y>c.t&&m.y<c.b);
+ /* 바로 아래의 빈 칸. 이름이 적힌 표에서 이름 없는 줄이 나오면 끝난 것으로 봄 */
+ const findNext=(i,c,x,y,who)=>{const G=pages[i].grid;let n=c;while((n=nextCell(G,n,x))){const w=rowText(G,n);if(who&&!w)return null;if(!used(i,n))return{p:i,c:n,x,y:c.blank&&n.blank?(n.t+n.b)/2:n.t+(y-c.t),who:w}}return null};
+ const signNext=msg=>{
+  const t=next;if(!t)return;els[t.p].querySelector('.ghost')?.scrollIntoView({block:'center'});
+  const go=m=>{next=findNext(t.p,t.c,t.x,t.y,t.who);draw();if(next)signNext(m);else{closePad();toast('마지막 칸까지 왔습니다')}};
+  openPad({name:t.who||'다음 칸',text:msg||doc.title,notes:['건너뛰기'],note(){go('건너뛰었습니다. 다음 사람 차례입니다.');return false},
+   done(ink){place(t.p,t.x,t.y,t.c,ink);go(`${t.who?t.who+' 서명을 ':''}저장했습니다. 다음 사람에게 넘겨 주세요.`)}})};
+ $('#contgo').onclick=()=>signNext();$('#contno').onclick=()=>{next=null;draw()};
  const pos=(e,el)=>{const r=el.getBoundingClientRect(),v=pages[+el.dataset.i].vp;return[(e.clientX-r.left-el.clientLeft)/el.clientWidth*v.width,(e.clientY-r.top-el.clientTop)/el.clientHeight*v.height]};
  els.forEach(el=>{
   const i=+el.dataset.i,v=pages[i].vp;
@@ -584,26 +686,29 @@ async function pdfSheet(doc){
   el.onpointermove=e=>{if(!drag||drag.id!==e.pointerId)return;if(!moved&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<4)return;moved=true;const[x,y]=pos(e,el);sel.x=x+drag.dx;sel.y=y+drag.dy;keepIn(sel,v.width,v.height);
    const g=geo(sel),k=el.querySelector('.sel');k.style.left=(sel.x-g.w/2)/v.width*100+'%';k.style.top=(sel.y-g.h/2)/v.height*100+'%'};
   el.onpointerup=el.onpointercancel=e=>{if(drag&&drag.id===e.pointerId){drag=null;if(moved){save();draw()}}};
-  el.onclick=e=>{
+  el.onclick=async e=>{
    if(moved){moved=false;return}
    /* 끌기용 포인터 캡처 때문에 대상이 쪽으로 바뀔 수 있어 좌표로 다시 찾음 */
    const k=document.elementFromPoint(e.clientX,e.clientY)?.closest('.mark');
    if(k){sel=doc.marks[+k.dataset.m];draw();return}
    if(sel){sel=null;draw();return}
    const[x,y]=pos(e,el);
-   openPad({name:'서명',text:doc.title,done(ink){const m={p:i,x,y,h:doc.h,ink,at:Date.now()};keepIn(m,v.width,v.height);doc.marks.push(m);save();draw()}});
+   if(busy)return;busy=true;let c=null,who='';
+   try{const G=await loadGrid(pages[i]);c=findCell(G,x,y);if(c)who=rowText(G,c)}catch(e){console.warn(e)}busy=false;
+   if(view?.pdf!==pdf||cur)return;
+   openPad({name:who||'서명',text:doc.title,done(ink){place(i,x,y,c,ink);next=c&&findNext(i,c,x,y,who);draw()}});
   }});
  app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const t=b.dataset.t,m=sel,v=pages[m.p].vp;
   if(t==='ok')sel=null;
-  else if(t==='del'){const n=doc.marks.indexOf(m);doc.marks.splice(n,1);sel=null;toast('서명을 지웠습니다',()=>{doc.marks.splice(n,0,m);save();if(view?.pdf===pdf)draw()})}
+  else if(t==='del'){const n=doc.marks.indexOf(m);doc.marks.splice(n,1);sel=null;next=null;toast('서명을 지웠습니다',()=>{doc.marks.splice(n,0,m);save();if(view?.pdf===pdf)draw()})}
   else if(t==='redo'){openPad({name:'다시 서명',text:doc.title,done(ink){m.ink=ink;m.at=Date.now();keepIn(m,v.width,v.height);save();draw()}});return}
   /* 바꾼 크기는 다음 서명에도 적용 */
-  else{doc.h=m.h=Math.min(150,Math.max(8,m.h*(t==='big'?1.15:1/1.15)));keepIn(m,v.width,v.height)}
+  else{const q=t==='big'?1.15:1/1.15,o=m.h;m.h=Math.min(150,Math.max(8,o*q));if(m.w)m.w*=m.h/o;if(m.w)doc.z=Math.min(3,Math.max(.3,(doc.z||1)*m.h/o));else doc.h=m.h;keepIn(m,v.width,v.height)}
   save();draw()});
  const name=doc.title.slice(0,80)+'_서명.pdf';
  const build=async()=>new Blob([await stampPdf(bytes,doc,pages.map(p=>p.vp.transform))],{type:'application/pdf'});
  const guard=fn=>async()=>{if(!doc.marks.length){toast('아직 서명이 없습니다');return}try{await fn()}catch(e){if(e.name!=='AbortError'){console.warn(e);tell('PDF를 만들지 못했습니다','다시 한번 눌러 주세요.')}}};
- $('#dl').onclick=guard(async()=>{const u=URL.createObjectURL(await build()),a=document.createElement('a');urls.push(u);a.href=u;a.download=name;document.body.append(a);a.click();a.remove();afterSave(doc)});
+ $('#dl').onclick=guard(async()=>{if(await saveFile(await build(),name))afterSave(doc)});
  try{$('#share').hidden=!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'a.pdf',{type:'application/pdf'})]}))}catch(e){}
  $('#share').onclick=guard(async()=>navigator.share({files:[new File([await build()],name,{type:'application/pdf'})]}));
  draw();

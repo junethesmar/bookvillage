@@ -348,7 +348,7 @@ async function backup(){
 /* 백업 파일은 밖에서 온 자료이므로 아는 항목만, 맞는 형식만 골라 받음 */
 function cleanDoc(d){
  const str=v=>typeof v==='string'?v.slice(0,5000):'',num=v=>Number.isFinite(v)?v:null;
- const ink=k=>{if(!Array.isArray(k))return null;const o=k.map(q=>Array.isArray(q)?q.filter(p=>Array.isArray(p)&&num(p[0])!==null&&num(p[1])!==null).map(p=>[p[0],p[1]]):[]).filter(q=>q.length);return o.length?o:null};
+ const ink=k=>{if(!Array.isArray(k))return null;const o=k.map(q=>Array.isArray(q)?q.filter(p=>Array.isArray(p)&&num(p[0])!==null&&num(p[1])!==null).map(p=>num(p[2])===null?[p[0],p[1]]:[p[0],p[1],Math.min(3,Math.max(.1,p[2]))]):[]).filter(q=>q.length);return o.length?o:null};
  if(!d||typeof d!=='object')return null;const base={type:d.type,id:/^[\w-]{1,80}$/.test(d.id)?d.id:newId(),title:str(d.title)||'제목 없음'};
  if(d.type==='pdf')return{...base,h:num(d.h)||22,z:num(d.z)||1,marks:(Array.isArray(d.marks)?d.marks:[]).map(m=>{const k=ink(m?.ink);if(!k||![m.p,m.x,m.y,m.h].every(v=>num(v)!==null))return null;const o={p:m.p,x:m.x,y:m.y,h:m.h,ink:k};if(num(m.w))o.w=m.w;if(num(m.at))o.at=m.at;return o}).filter(Boolean)};
  if(!Object.hasOwn(TYPES,d.type)||!Array.isArray(d.people))return null;
@@ -473,17 +473,57 @@ function signPerson(doc,p){
   done(k){p.ink=k;p.at=Date.now();delete p.note;end(`${p.name} 님 서명을 저장했습니다`)}});
 }
 function fitPad(){const r=ink.getBoundingClientRect(),d=devicePixelRatio||1;ink.width=Math.round(r.width*d);ink.height=Math.round(r.height*d);paint()}
-function trace(c,s,fx,fy,k,w){
- const X=i=>fx+s[i][0]*k,Y=i=>fy+s[i][1]*k;
- c.lineWidth=w;c.lineCap=c.lineJoin='round';c.strokeStyle=c.fillStyle='#0b1733';c.beginPath();
- if(s.length===1){c.arc(X(0),Y(0),w*.75,0,7);c.fill();return}
- c.moveTo(X(0),Y(0));
- for(let i=1;i<s.length-1;i++)c.quadraticCurveTo(X(i),Y(i),(X(i)+X(i+1))/2,(Y(i)+Y(i+1))/2);
- c.lineTo(X(s.length-1),Y(s.length-1));c.stroke();
+/* ---------- 펜 ----------
+   점은 [x, y, 굵기 비율]. 굵기는 쓸 때의 빠르기와 펜 누르는 힘으로 정하고, 예전 서명처럼 비율이 없으면 1로 봄 */
+const smoothed=new WeakMap();
+/* 점 사이를 곡선으로 잇고(센트리피털 캣멀롬) 손떨림을 다듬어 촘촘한 점으로 바꿈 */
+function smooth(s,writing){
+ if(!writing&&smoothed.has(s))return smoothed.get(s);
+ const W=p=>p[2]??1,D=(a,b)=>Math.sqrt(Math.hypot(a[0]-b[0],a[1]-b[1])),STEP=2,q=[[s[0][0],s[0][1],W(s[0])]];
+ for(let i=0;i<s.length-1;i++){
+  const a=s[i-1]||s[i],b=s[i],c=s[i+1],d=s[i+2]||c,d1=D(a,b),d2=D(b,c),d3=D(c,d);if(!d2)continue;
+  const ctl=(p,m,n,e)=>e?[0,1].map(v=>(e*e*n[v]-d2*d2*p[v]+(2*e*e+3*e*d2+d2*d2)*m[v])/(3*e*(e+d2))):m;
+  const u=ctl(a,b,c,d1),v=ctl(d,c,b,d3),n=Math.max(1,Math.round(d2*d2/STEP));
+  for(let k=1;k<=n;k++){const t=k/n,z=1-t,P=x=>z*z*z*b[x]+3*z*z*t*u[x]+3*z*t*t*v[x]+t*t*t*c[x];q.push([P(0),P(1),z*W(b)+t*W(c)])}
+ }
+ const G=[1,.94,.78,.57,.37,.21,.11],o=q.map((p,i)=>{
+  const R=Math.min(6,i,q.length-1-i);let x=0,y=0,w=0,g=0;
+  for(let k=-R;k<=R;k++){const e=G[Math.abs(k)],m=q[i+k];x+=m[0]*e;y+=m[1]*e;w+=m[2]*e;g+=e}
+  return[x/g,y/g,w/g]});
+ /* 획의 시작은 살짝 가늘게, 끝은 빠르게 뗄수록 뾰족하게 */
+ if(s[0].length>2){const n=o.length,end=Math.min(.9,Math.max(.3,o[n-1][2]*1.5-.75)),head=Math.min(5,n/3),tail=Math.min(11,n/2.5);
+  o.forEach((p,i)=>{if(i<head)p[2]*=.72+.28*i/head;const e=n-1-i;if(!writing&&e<tail)p[2]*=end+(1-end)*Math.sin(e/tail*Math.PI/2)})}
+ if(!writing)smoothed.set(s,o);
+ return o;
 }
+/* 굵기가 변하는 획의 테두리를 다각형 여러 개로 만듦. 화면·A4·PDF가 모두 이것을 채워 그림 */
+function outline(s,ox,oy,k,lw,writing){
+ const out=[],dot=(x,y,r)=>{const c=[];for(let i=0;i<16;i++)c.push([x+r*Math.cos(i*Math.PI/8),y+r*Math.sin(i*Math.PI/8)]);out.push(c)};
+ const all=smooth(s,writing),gap=Math.max(.9*k,lw*.22),p=[];
+ all.forEach((v,i)=>{const x=ox+v[0]*k,y=oy+v[1]*k,l=p[p.length-1];if(!l||i===all.length-1||Math.hypot(x-l[0],y-l[1])>=gap)p.push([x,y,Math.max(.25,v[2])*lw/2])});
+ if(p.length<2||all.length<3){dot(p[0][0],p[0][1],lw*.7);return out}
+ const n=p.length,dir=[];for(let i=0;i<n-1;i++)dir.push(Math.atan2(p[i+1][1]-p[i][1],p[i+1][0]-p[i][0]));
+ const turn=i=>{const t=dir[i]-dir[i-1];return Math.atan2(Math.sin(t),Math.cos(t))};
+ let L=[],R=[];const put=(i,a)=>{const[x,y,r]=p[i],X=-Math.sin(a)*r,Y=Math.cos(a)*r;L.push([x+X,y+Y]);R.push([x-X,y-Y])};
+ const cut=()=>{out.push([...R,...L.reverse()]);L=[];R=[]};
+ dot(...p[0]);put(0,dir[0]);
+ for(let i=1;i<n-1;i++){const t=turn(i),len=Math.min(Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]),Math.hypot(p[i+1][0]-p[i][0],p[i+1][1]-p[i][1]));
+  /* 급하게 꺾이는 곳은 끊고 둥글게 이음 */
+  if(Math.abs(t)>.5||Math.abs(t)*p[i][2]>len*.8){put(i,dir[i-1]);cut();dot(...p[i]);put(i,dir[i])}else put(i,dir[i-1]+t/2)}
+ put(n-1,dir[n-2]);cut();dot(...p[n-1]);
+ return out;
+}
+function trace(c,s,fx,fy,k,w,writing){
+ c.fillStyle='#0b1733';c.beginPath();
+ for(const g of outline(s,fx,fy,k,w,writing)){g.forEach((v,i)=>i?c.lineTo(v[0],v[1]):c.moveTo(v[0],v[1]));c.closePath()}
+ c.fill();
+}
+let frame=0;const repaint=()=>{frame||=requestAnimationFrame(()=>{frame=0;if(cur)paint()})};
+/* 서명판이 클수록 글씨도 커지므로 굵기를 맞춤 */
+const penW=()=>Math.min(7,Math.max(4.6,ink.clientWidth/78));
 function paint(){
  ictx.clearRect(0,0,ink.width,ink.height);const d=devicePixelRatio||1;
- for(const s of strokes)trace(ictx,s,0,0,d,4.5*d);
+ for(const s of strokes)trace(ictx,s,0,0,d,penW()*d,s===live);
  $('#hint').hidden=!!strokes.length;$('#hint').style.display=strokes.length?'none':'';
  $('#padOk').disabled=$('#padUndo').disabled=$('#padClear').disabled=!strokes.length;
 }
@@ -493,6 +533,13 @@ function drawInk(c,ss,x,y,w,h,lw){
  const b=bounds(ss),pad=lw*2,k=Math.min((w-2*pad)/b.W,(h-2*pad)/b.H);
  const ox=x+w/2-b.cx*k,oy=y+h/2-b.cy*k;for(const s of ss)trace(c,s,ox,oy,k,lw);
 }
+/* 빠르게 그으면 가늘고 천천히 쓰면 굵게. 펜은 누르는 힘도 반영 */
+let lastT=0;
+function addPoint(e){
+ const p=pt(e),l=live[live.length-1],d=Math.hypot(p[0]-l[0],p[1]-l[1]);if(d<1.5)return;
+ const v=d/Math.max(4,e.timeStamp-lastT)*380/Math.max(380,ink.clientWidth),aim=1.4/(1+.75*v)*(e.pointerType==='pen'&&e.pressure>0?.55+.9*e.pressure:1);
+ p.push(Math.round((l[2]+(aim-l[2])*(1-Math.exp(-d/14)))*100)/100);lastT=e.timeStamp;live.push(p);
+}
 const pt=e=>{const r=ink.getBoundingClientRect();return[Math.round((e.clientX-r.left)*10)/10,Math.round((e.clientY-r.top)*10)/10]};
 ink.addEventListener('pointerdown',e=>{
  if(e.button>0)return;e.preventDefault();
@@ -501,15 +548,15 @@ ink.addEventListener('pointerdown',e=>{
  else if(e.pointerType==='touch'&&Date.now()-penAt<3000)return;
  if(live)return;
  pid=e.pointerId;try{ink.setPointerCapture(pid)}catch(_){}
- live=[pt(e)];strokes.push(live);paint();
+ live=[[...pt(e),1]];lastT=e.timeStamp;strokes.push(live);paint();
 });
 ink.addEventListener('pointermove',e=>{
  if(!live||e.pointerId!==pid)return;if(e.pointerType==='pen')penAt=Date.now();
  const c=e.getCoalescedEvents?e.getCoalescedEvents():[];
- for(const v of c.length?c:[e]){const p=pt(v),l=live[live.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])>1.5)live.push(p)}
- paint();
+ for(const v of c.length?c:[e])addPoint(v);
+ repaint();
 });
-const up=e=>{if(e.pointerId===pid){live=null;pid=null}};
+const up=e=>{if(e.pointerId===pid){live=null;pid=null;paint()}};
 ink.addEventListener('pointerup',up);ink.addEventListener('pointercancel',up);
 $('#padUndo').onclick=()=>{strokes.pop();live=null;paint()};
 $('#padClear').onclick=()=>{strokes=[];live=null;paint()};
@@ -608,13 +655,12 @@ async function importPdf(file){
   else tell('PDF를 열지 못했습니다','PDF가 맞는지 확인하고, 다시 저장한 파일로 불러와 주세요.')}
 }
 /* 서명 위치와 크기 단위는 PDF 포인트(pt), 원점은 보이는 쪽의 왼쪽 위 */
-function geo(m){const b=bounds(m.ink),k=Math.min((m.w||m.h*3.2)/b.W,m.h/b.H),w=b.W*k,h=b.H*k;return{k,w,h,ox:m.x-b.cx*k,oy:m.y-b.cy*k,lw:Math.max(.6,m.h*.036)}}
+function geo(m){const b=bounds(m.ink),k=Math.min((m.w||m.h*3.2)/b.W,m.h/b.H),w=b.W*k,h=b.H*k;return{k,w,h,ox:m.x-b.cx*k,oy:m.y-b.cy*k,lw:Math.max(.7,m.h*.042)}}
 function keepIn(m,W,H){const g=geo(m);m.x=Math.min(Math.max(m.x,g.w/2),W-g.w/2);m.y=Math.min(Math.max(m.y,g.h/2),H-g.h/2)}
 function markSvg(m){
  const g=geo(m),x0=m.x-g.w/2,y0=m.y-g.h/2,f=n=>n.toFixed(2);let d='';
- for(const s of m.ink){const X=i=>f(g.ox+s[i][0]*g.k),Y=i=>f(g.oy+s[i][1]*g.k),n=s.length;d+=`M${X(0)} ${Y(0)}`;
-  for(let i=1;i<n-1;i++)d+=`Q${X(i)} ${Y(i)} ${f(g.ox+(s[i][0]+s[i+1][0])/2*g.k)} ${f(g.oy+(s[i][1]+s[i+1][1])/2*g.k)}`;d+=`L${X(n-1)} ${Y(n-1)}`}
- return `<svg viewBox="${f(x0)} ${f(y0)} ${f(g.w)} ${f(g.h)}"><path d="${d}" fill="none" stroke="#0b1733" stroke-width="${f(g.lw)}" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+ for(const s of m.ink)for(const q of outline(s,g.ox,g.oy,g.k,g.lw))d+='M'+q.map(v=>f(v[0])+' '+f(v[1])).join('L')+'Z';
+ return `<svg viewBox="${f(x0)} ${f(y0)} ${f(g.w)} ${f(g.h)}"><path d="${d}" fill="#0b1733"/></svg>`;
 }
 /* 표의 선을 읽어 누른 자리의 칸을 찾음. 스캔한 양식에서도 쓸 수 있게 글자 정보가 아니라 그림을 봄 */
 async function loadGrid(P){
@@ -718,12 +764,9 @@ async function stampPdf(bytes,doc,trs){
  trs.forEach((t,i)=>{const ms=doc.marks.filter(m=>m.p===i);if(!ms.length)return;
   /* 화면 좌표를 PDF 좌표로 되돌리는 행렬. 회전되거나 잘린 쪽도 같은 자리에 찍힘 */
   const[a,b,c,d,e,f]=t,q=a*d-b*c,inv=[d/q,-b/q,-c/q,a/q,(c*f-d*e)/q,(b*e-a*f)/q];
-  const pg=ps[i],o=[L.pushGraphicsState(),L.concatTransformationMatrix(...inv),L.setStrokingRgbColor(.043,.09,.2),L.setFillingRgbColor(.27,.27,.27),L.setLineCap(1),L.setLineJoin(1)];
-  for(const m of ms){const g=geo(m),P=v=>[g.ox+v[0]*g.k,g.oy+v[1]*g.k];o.push(L.setLineWidth(g.lw));
-   for(const s of m.ink){let z=P(s[0]);o.push(L.moveTo(...z));
-    for(let j=1;j<s.length-1;j++){const u=P(s[j]),n=P(s[j+1]),w=[(u[0]+n[0])/2,(u[1]+n[1])/2];
-     o.push(L.appendBezierCurve(z[0]+(u[0]-z[0])*2/3,z[1]+(u[1]-z[1])*2/3,w[0]+(u[0]-w[0])*2/3,w[1]+(u[1]-w[1])*2/3,w[0],w[1]));z=w}
-    o.push(L.lineTo(...P(s[s.length-1])),L.stroke())}}
+  const pg=ps[i],o=[L.pushGraphicsState(),L.concatTransformationMatrix(...inv),L.setFillingRgbColor(.043,.09,.2)];
+  const R=v=>Math.round(v*1000)/1000;
+  for(const m of ms){const g=geo(m);for(const s of m.ink){for(const q of outline(s,g.ox,g.oy,g.k,g.lw)){q.forEach((v,n)=>o.push((n?L.lineTo:L.moveTo)(R(v[0]),R(v[1]))));o.push(L.closePath())}o.push(L.fill())}}
   o.push(L.popGraphicsState());pg.pushOperators(...o)});
  return out.save({useObjectStreams:false});
 }

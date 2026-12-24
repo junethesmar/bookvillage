@@ -631,17 +631,20 @@ function render(doc){
    box(c,x,y,w[3],h);if(signed(p))drawInk(c,p.ink,x+10,y+6,w[3]-20,h-12,5);else{c.fillStyle='#888';fit(c,'(서명)',x,y+h/2,w[3],30)}y+=h}
   return finish(doc,[pg]);
  }
- const out=[],total=doc.people.length,done=doc.people.filter(signed).length,wide=total>20;let n=0;
+ const out=[],total=doc.people.length,done=doc.people.filter(signed).length,wide=total>15;let n=0,cap=wide?100:84;
  while(n<total){
   const pg=newPage(doc),c=pg[1];let y=290;
   if(n===0){y=infoTable(c,rows,y,64,28)+24;if(doc.f.statement)y=para(c,doc.f.statement,y,30)+20}
   fit(c,`대상 ${total}명 · 서명 ${done}명`,M,y+18,PW-2*M,26,400,'left');y+=46;
-  const room=PH-250-y,cols=wide?2:1,hh=58,per=Math.max(1,Math.min(20,Math.floor((room-hh)/68))),rh=Math.min(84,(room-hh)/per);
+  const room=PH-250-y,cols=wide?2:1,hh=58,max=Math.max(1,Math.min(20,Math.floor((room-hh)/68)));
+  /* 두 단일 때는 좌우 줄 수를 맞추고 남는 줄은 빈칸으로 둠 */
+  const per=wide?Math.min(max,Math.max(5,Math.ceil((total-n)/2))):max,rh=cap=Math.min(cap,(room-hh)/per);
   const gap=wide?24:0,tw=(PW-2*M-gap*(cols-1))/cols,w=wide?[70,160,190,tw-420]:[110,320,340,tw-770];
-  for(let k=0;k<cols&&n<total;k++){
+  for(let k=0;k<cols;k++){
    const x0=M+k*(tw+gap);let x=x0;
    ['연번','직위','성명','서명'].forEach((t,i)=>{box(c,x,y,w[i],hh,'#f2f2f5');fit(c,t,x+4,y+hh/2,w[i]-8,26,700);x+=w[i]});
-   for(let r=0;r<per&&n<total;r++,n++){const p=doc.people[n],yy=y+hh+r*rh;x=x0;
+   for(let r=0;r<per&&(wide||n<total);r++,n++){const p=doc.people[n],yy=y+hh+r*rh;x=x0;
+    if(!p){for(const v of w){box(c,x,yy,v,rh);x+=v}continue}
     [n+1,p.pos,p.name].forEach((t,i)=>{box(c,x,yy,w[i],rh);fit(c,String(t||''),x+6,yy+rh/2,w[i]-12,i===2?32:27);x+=w[i]});
     box(c,x,yy,w[3],rh);if(signed(p))drawInk(c,p.ink,x+6,yy+3,w[3]-12,rh-6,3.5);else if(p.note)fit(c,p.note,x,yy+rh/2,w[3],27);}
   }

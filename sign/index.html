@@ -82,6 +82,7 @@ label{display:block;font-weight:700;font-size:16px}label small{display:block;fon
 input,textarea{display:block;width:100%;margin-top:8px;padding:14px 15px;border:1px solid var(--edge);border-radius:13px;background:#fcfcff;font-weight:400;font-size:17px}
 input:focus,textarea:focus{outline:2px solid var(--key);outline-offset:-1px}
 input::placeholder,textarea::placeholder{color:#767e94}
+input[type=time]{-webkit-appearance:none;appearance:none;min-height:55px;text-align:left}input[type=time]::-webkit-date-and-time-value{text-align:left}
 textarea{resize:vertical;min-height:104px;line-height:1.5}
 .date{position:relative;display:block}.date>input:first-child{padding-right:58px}
 .date svg{position:absolute;right:15px;top:14px;width:26px;height:26px;pointer-events:none}
@@ -175,13 +176,16 @@ const stamp=()=>new Date().toLocaleString('ko-KR',{dateStyle:'medium',timeStyle:
 /* ---------- 서식 정의: [키, 이름, 예시, 여러 줄, 기본값] ---------- */
 const TYPES={
  training:{name:'연수 등록부',desc:'참석자가 차례로 서명해요',head:'연수 정보 입력',title:'교직원 연수 등록부',people:true,
-  fields:[['date','일시','예: 2026. 3. 5. 15:00~16:00',0,today],['place','장소','예: 시청각실'],['host','강사','강사 이름'],['body','연수 내용','예: 개인정보 보호 교육',1]]},
+  fields:[['date','날짜','예: 2026. 3. 5.',0,today],['t1','시작 시간',''],['t2','종료 시간',''],['place','장소','예: 시청각실'],['host','강사','강사 이름'],['body','연수 내용','예: 개인정보 보호 교육',1]]},
  confirm:{name:'전 직원 확인 서명부',desc:'같은 내용에 여러 명이 서명해요',head:'확인 내용 입력',title:'개인정보 파기 확인 서명부',people:true,
   fields:[['date','확인일','',0,today],['body','대상 자료','예: 2026학년도 학급별 학생 연락처',1],['statement','확인 문구','',1,()=>'본인은 위 업무와 관련하여 보유하던 개인정보 자료(전자파일, 출력물 등)를 모두 파기하였으며, 별도로 보관하고 있는 자료가 없음을 확인합니다.']]},
  destroy:{name:'개인정보 파기 확인서',desc:'담당자와 확인자가 서명해요',head:'파기 정보 입력',title:'개인정보 파기 확인서',people:false,
   fields:[['item','파기 대상','예: 현장체험학습 참가 신청서',1],['amount','수량','예: 25명분, 파일 1개'],['reason','파기 사유','예: 보유기간 경과',0,()=>'보유기간 경과 및 처리 목적 달성'],['date','파기일','',0,today],['how','파기 방법','예: 파일 영구 삭제, 문서 파쇄'],
   ['p1','파기 담당자','예: 교사 홍길동'],['p2','확인자','예: 교감 김하늘'],['statement','확인 문구','',1,()=>'위와 같이 개인정보를 복구할 수 없도록 파기하였음을 확인합니다.']]}
 };
+
+/* 날짜와 시간을 한 줄로: 2026. 3. 5. 15:00~16:00 */
+const when=f=>[f.date,f.t1&&f.t2?`${f.t1}~${f.t2}`:f.t1||(f.t2?`~${f.t2}`:'')].filter(Boolean).join(' ');
 
 /* ---------- 저장 (이 기기의 브라우저 안에만) ---------- */
 const KEY='tablet-sign-v1', RKEY=KEY+'-roster', SKEY=KEY+'-school';
@@ -265,7 +269,7 @@ function root(k,html){show(html+tabs(k),k==='home'?null:()=>home());on('[data-ta
 const left=d=>d.people.filter(p=>!signed(p)&&!p.note).length;
 function docRow(d){
  const n=d.people?d.people.length:0,l=d.people?left(d):0;
- const st=d.type==='pdf'?`내 PDF · 서명 ${d.marks.length}개`:`${d.f.date?esc(d.f.date)+' · ':''}${l?`<span class="now">${n}명 중 ${l}명 남음</span>`:'서명 완료'}`;
+ const st=d.type==='pdf'?`내 PDF · 서명 ${d.marks.length}개`:`${when(d.f)?esc(when(d.f))+' · ':''}${l?`<span class="now">${n}명 중 ${l}명 남음</span>`:'서명 완료'}`;
  const i=docs.indexOf(d);
  return `<div class="doc"><button class="open" data-open="${i}">${tile('file','gray')}<span class="tx"><b>${esc(d.title)}</b><span class="note">${st}</span></span></button><button class="icbtn" data-more="${i}" aria-label="${esc(d.title)} 메뉴">${icon('more')}</button></div>`}
 /* 여러 항목 중 고르기: 고른 번호, 닫으면 -1 */
@@ -336,7 +340,7 @@ function edit(type,doc){
  let dirty=false,timer;
  show(`<header>${BACK}<h1>${T.name}</h1><span></span></header><main class="write"><section class="panel"><h2 class="sec">${icon('pencil')}${T.head}</h2><div class="form">
  <label class="wide">제목<input id="title" value="${esc(doc?doc.title:T.title)}"></label>
- ${T.fields.map(([k,n,ph,multi,def])=>{const val=esc(v(k)??(def?def():''));return `<label class="${['place','host','p1','p2'].includes(k)?'':'wide'}">${n}${k==='date'?`<span class="date"><input data-f="date" placeholder="${ph}" value="${val}"><input class="pick" type="date" aria-label="달력에서 고르기">${icon('cal')}</span>`:multi?`<textarea data-f="${k}" placeholder="${ph}">${val}</textarea>`:`<input data-f="${k}" placeholder="${ph}" value="${val}">`}</label>`}).join('')}
+ ${T.fields.map(([k,n,ph,multi,def])=>{const val=esc(v(k)??(def?def():''));return `<label class="${['place','host','p1','p2','t1','t2'].includes(k)?'':'wide'}">${n}${k==='date'?`<span class="date"><input data-f="date" placeholder="${ph}" value="${val}"><input class="pick" type="date" aria-label="달력에서 고르기">${icon('cal')}</span>`:k==='t1'||k==='t2'?`<input type="time" data-f="${k}" value="${val}">`:multi?`<textarea data-f="${k}" placeholder="${ph}">${val}</textarea>`:`<input data-f="${k}" placeholder="${ph}" value="${val}">`}</label>`}).join('')}
  <label class="wide">학교 이름<input id="school" placeholder="학교 이름을 입력해 주세요" value="${esc(doc?doc.school:get(SKEY))}"></label>
  ${T.people?`<label class="wide"><span id="count"></span><small>한 줄에 한 명씩 씁니다. 엑셀에서 직위와 이름 칸을 복사해 붙여넣어도 됩니다.</small><textarea id="roster" rows="12" placeholder="교장 홍길동&#10;교사 김하늘&#10;이바다">${esc(roster)}</textarea></label>`:''}
  </div><div class="send"><button id="go" class="pri">${doc?'저장':`서명 받기${icon('go')}`}</button></div></section><aside class="live"><p class="note">미리보기</p><img alt="서명부 미리보기"></aside></main>`,async()=>{if(!dirty||await ask('작성을 그만둘까요?','지금까지 고친 내용은 저장되지 않습니다.','그만두기',true,'계속 쓰기'))doc?sheet(doc):home()});
@@ -354,10 +358,11 @@ function edit(type,doc){
  $('#go').onclick=async()=>{
   const x=collect();
   if(!x.people.length||(!T.people&&!x.f.p1)){await tell(T.people?'명단이 비어 있습니다':'파기 담당자가 비어 있습니다',T.people?'서명할 사람을 한 명 이상 써 주세요.':'서명할 사람의 이름을 써 주세요.');(R||$('[data-f=p1]')).focus();return}
+  if(x.f.t1&&x.f.t2&&x.f.t2<=x.f.t1){await tell('시간을 확인해 주세요','종료 시간이 시작 시간보다 빠르거나 같습니다.');$('[data-f=t2]').focus();return}
   const n=doc?doc.people.filter(signed).length:0, m=x.people.filter(signed).length;
   if(m<n&&!await ask(`${n-m}명의 서명이 지워집니다`,'명단에서 빠졌거나 이름, 직위가 바뀐 사람의 서명입니다.','지우고 저장',true))return;
   /* 이미 서명한 사람이 있는데 본문을 바꾸면 서명한 내용과 달라지므로 확인 */
-  const body=f=>JSON.stringify(Object.entries(f).filter(([k])=>k!=='p1'&&k!=='p2'));
+  const body=f=>JSON.stringify(Object.entries(f).filter(([k,v])=>v&&k!=='p1'&&k!=='p2'));
   if(m&&(doc.title!==x.title||body(doc.f)!==body(x.f))&&!await ask('문서 내용을 바꿀까요?',`이미 ${m}명이 서명했습니다. 바꾸면 그분들이 보고 서명한 내용과 달라집니다.`,'바꾸기',true))return;
   if(!doc){doc={type};docs.unshift(doc)}
   Object.assign(doc,x);
@@ -489,8 +494,9 @@ function finish(doc,cs){const made=stamp();return cs.map(([e,c],i)=>{
  return e.toDataURL('image/jpeg',.92)})}
 
 function render(doc){
- const T=TYPES[doc.type],skip=['statement','p1','p2'];
+ const T=TYPES[doc.type],skip=['statement','p1','p2','date','t1','t2'];
  const rows=T.fields.filter(([k])=>!skip.includes(k)&&doc.f[k]).map(([k,n])=>[n,doc.f[k]]);
+ const w=when(doc.f);if(w)rows.splice(T.people?0:T.fields.filter(([k])=>!skip.includes(k)&&doc.f[k]&&T.fields.findIndex(x=>x[0]===k)<T.fields.findIndex(x=>x[0]==='date')).length,0,[doc.type==='training'?'일시':T.fields.find(x=>x[0]==='date')[1],w]);
  if(!T.people){
   const pg=newPage(doc),c=pg[1];let y=infoTable(c,rows,290,96,34)+70;
   if(doc.f.statement)y=para(c,doc.f.statement,y,36,true)+40;

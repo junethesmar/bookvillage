@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self'; font-src 'self' data: blob:; img-src 'self' blob: data:; connect-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self'; font-src 'self' data: blob:; img-src 'self' blob: data:; connect-src 'self' https://sign-qr.junethesmart.workers.dev; manifest-src 'self'; form-action 'none'; base-uri 'none'">
 <title>태블릿 서명부</title>
 <style>
 @font-face{font-family:Pretendard;font-weight:400;font-display:swap;src:url(fonts/Pretendard-Regular.subset.woff2) format("woff2")}
@@ -612,12 +612,14 @@ addEventListener('resize',()=>{if(cur)fitPad()});
 /* ---------- QR로 받기 (선택 기능) ----------
    열쇠 두 개를 씀. 명단은 QR 안의 열쇠 k로, 서명은 담당자 기기에만 있는 개인키로 풀림.
    서버는 둘 다 모르고, 참석자끼리도 남의 서명을 볼 수 없음 */
-const QR_API='', LOCKED='이름과 서명은 암호로 잠가 담당자에게만 보내요.';
+const QR_API='https://sign-qr.junethesmart.workers.dev', LOCKED='이름과 서명은 암호로 잠가 담당자에게만 보내요.';
 const u8=t=>new TextEncoder().encode(t), url64=b=>b64(new Uint8Array(b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''), unurl=t=>unb64(t.replace(/-/g,'+').replace(/_/g,'/'));
 const rnd=n=>crypto.getRandomValues(new Uint8Array(n)), sleep=t=>new Promise(r=>setTimeout(r,t));
 const glue=(...a)=>{const o=new Uint8Array(a.reduce((n,b)=>n+b.length,0));let p=0;for(const b of a){o.set(b,p);p+=b.length}return o};
 const EC={name:'ECDH',namedCurve:'P-256'};
-async function api(path,body){
+/* 서버가 아니라 통신망에서 난 일시 오류(status 없음)는 두 번까지 다시 보냄. 같은 요청이 두 번 가도 서버가 한 번으로 처리함 */
+async function api(path,body){for(let i=0;;i++)try{return await apiOnce(path,body)}catch(e){if(e.status||i>=2||!navigator.onLine)throw e;await sleep(600+i*900)}}
+async function apiOnce(path,body){
  const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
  try{const r=await fetch(`${QR_API}/${path}`,{method:'POST',body:JSON.stringify(body),signal:c.signal,referrerPolicy:'no-referrer'}),j=await r.json();if(!r.ok)throw Object.assign(new Error(j.error||'server'),{status:r.status});return j}
  finally{clearTimeout(t)}
